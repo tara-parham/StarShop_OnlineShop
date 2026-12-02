@@ -49,9 +49,9 @@ The storefront reads its catalog and settings from the API. Catalog requests are
 
 Each product card has a heart that toggles Favorites. Guest selections are saved in browser storage and added to the account on sign-in or registration. Account favorites are stored in SQLite, remain private to each user, and appear in the dashboard's Favorites section. Click a filled heart to remove a saved product. Deleted catalog products are automatically removed from favorites.
 
-The dashboard sidebar and navbar account dropdown link to the same User Info, Orders, and Favorites sections, and both include Logout. The navbar greets the signed-in user by their saved name. User Info saves name, email, address, city, and zipcode to SQLite; changing the name immediately updates the greeting, and changing the email updates the sign-in email. Existing databases are migrated automatically on API startup.
+The dashboard sidebar and navbar account dropdown link to the same User Info, Orders, and Favorites sections, and both include Logout. The navbar greets the signed-in user by their saved name. User Info is read-only until Edit Info is selected. Saving updates the name, address, city, and zipcode in SQLite; changing the name immediately updates the greeting. Email remains read-only, and the API rejects email changes. Cancel discards unsaved edits. Change password opens a separate form that requires the current password before saving a new scrypt password hash. Existing databases are migrated automatically on API startup.
 
-Checkout requires sign-in, prefills saved user information, and stores orders in SQLite. Orders are private to the account that placed them and list the purchase date, shipping details, products, quantities, and total. The server validates stock availability and calculates totals from current catalog prices. Product and shipping details are preserved with the order even if the catalog or profile changes later.
+Checkout requires sign-in, prefills saved user information, and stores orders in SQLite. Orders are private to the account that placed them. Each order summary links to its details, including the purchase date, shipping details, products, quantities, and total. Detail links can be bookmarked; the API checks account ownership on each request. The server validates stock availability and calculates totals from current catalog prices. Product and shipping details are preserved with the order even if the catalog or profile changes later.
 
 ## Configuration and storage
 
@@ -96,7 +96,7 @@ npm run test:backend
 
 The backend integration test uses a temporary SQLite database and HTTP server. It covers seeding, login and session revocation, customer/admin permissions, product validation and CRUD, settings, invalid and valid uploads, persistence, and an empty catalog remaining empty after restart.
 Favorites tests also cover authenticated access, account isolation, duplicate saves, removal, persistence, current product details, and cleanup when products are deleted.
-Account tests cover profile validation and persistence, unique emails, unchanged privileges and passwords, private order history, server-calculated totals, stock validation, and preserved order details.
+Account tests cover profile validation and persistence, fixed email addresses, unchanged privileges, password verification and persistence, private order history and detail access, server-calculated totals, stock validation, and preserved order details.
 
 ## Deployment and remaining work
 

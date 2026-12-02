@@ -20,6 +20,7 @@ import {
   settingsSchema,
   userInfoSchema,
   orderSchema,
+  passwordChangeSchema,
 } from "./validation.js";
 
 interface Options {
@@ -123,8 +124,18 @@ export function createApp(repository: ShopRepository, options: Options) {
   app.put("/api/profile", (req, res) => {
     res.json({ user: auth.updateUser(res.locals.user, userInfoSchema.parse(req.body)) });
   });
+  app.put("/api/profile/password", authLimiter, (req, res) => {
+    const input = passwordChangeSchema.parse(req.body);
+    auth.changePassword(res.locals.user, input.oldPassword, input.newPassword);
+    res.status(204).end();
+  });
   app.get("/api/orders", (_req, res) => {
     res.json(repository.orders(res.locals.user.id));
+  });
+  app.get("/api/orders/:id", (req, res) => {
+    const order = repository.order(res.locals.user.id, String(req.params.id));
+    if (!order) throw new AppError(404, "Order not found.");
+    res.json(order);
   });
   app.post("/api/orders", (req, res) => {
     const input = orderSchema.parse(req.body);

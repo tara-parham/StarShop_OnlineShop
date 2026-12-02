@@ -127,14 +127,22 @@ export class SqliteRepository implements ShopRepository {
   }
   updateUser(userId: string, info: UserInfo) {
     this.db.prepare(
-      "UPDATE users SET name=@name, email=@email, address=@address, city=@city, zipcode=@zipcode WHERE id=@id",
+      "UPDATE users SET name=@name, address=@address, city=@city, zipcode=@zipcode WHERE id=@id",
     ).run({ ...info, id: userId });
+  }
+  updatePassword(userId: string, passwordHash: string) {
+    this.db.prepare("UPDATE users SET passwordHash = ? WHERE id = ?").run(passwordHash, userId);
   }
   orders(userId: string): Order[] {
     const rows = this.db.prepare(
       "SELECT value FROM orders WHERE userId = ? ORDER BY createdAt DESC, rowid DESC",
     ).all(userId) as { value: string }[];
     return rows.map((row) => JSON.parse(row.value) as Order);
+  }
+  order(userId: string, orderId: string): Order | undefined {
+    const row = this.db.prepare("SELECT value FROM orders WHERE userId = ? AND id = ?")
+      .get(userId, orderId) as { value: string } | undefined;
+    return row ? JSON.parse(row.value) as Order : undefined;
   }
   saveOrder(order: Order) {
     this.db.prepare("INSERT INTO orders (id,userId,createdAt,value) VALUES (?,?,?,?)")

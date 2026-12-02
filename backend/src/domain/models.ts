@@ -59,7 +59,9 @@ export interface ShopRepository {
   account(email: string): Account | undefined;
   saveAccount(account: Account): void;
   updateUser(userId: string, info: UserInfo): void;
+  updatePassword(userId: string, passwordHash: string): void;
   orders(userId: string): Order[];
+  order(userId: string, orderId: string): Order | undefined;
   saveOrder(order: Order): void;
   saveSession(tokenHash: string, userId: string, expires: number): void;
   session(tokenHash: string): User | undefined;

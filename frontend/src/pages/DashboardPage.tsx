@@ -14,6 +14,7 @@ export function DashboardPage() {
   const { user, logout, loading, error } = useAuth();
   const [searchParams] = useSearchParams();
   const section = accountSections.find((item) => item.id === searchParams.get("section")) ?? accountSections[0];
+  const orderId = searchParams.get("order");
   const [loggingOut, setLoggingOut] = useState(false);
 
   async function handleLogout() {
@@ -50,9 +51,14 @@ export function DashboardPage() {
           {error && <p role="alert" className="mt-4 text-sm text-red-600 dark:text-red-400">{error}</p>}
         </aside>
         <section aria-labelledby="account-heading" className="min-w-0">
-          <h2 id="account-heading" className="text-2xl font-semibold mb-6">{section.label}</h2>
-          {section.id === "userInfo" && <UserInfoForm key={user.id} user={user} />}
-          {section.id === "orders" && <Orders userId={user.id} />}
+          <h2 id="account-heading" className="text-2xl font-semibold mb-6">{section.id === "orders" && orderId ? "Order details" : section.label}</h2>
+          {section.id === "userInfo" && (
+            <div key={user.id} className="space-y-6">
+              <UserInfoForm user={user} />
+              <ChangePasswordForm />
+            </div>
+          )}
+          {section.id === "orders" && (orderId ? <OrderDetails userId={user.id} orderId={orderId} /> : <Orders userId={user.id} />)}
           {section.id === "favorites" && <Favorites />}
         </section>
       </div>
@@ -68,6 +74,7 @@ function UserInfoForm({ user }: { user: User }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
+  const [editing, setEditing] = useState(false);
   const fields = [
     { name: "name", label: "Full name", autoComplete: "name", maxLength: 100 },
     { name: "email", label: "Email", autoComplete: "email", maxLength: 254 },
@@ -78,12 +85,14 @@ function UserInfoForm({ user }: { user: User }) {
 
   async function handleSubmit(event: React.SubmitEvent) {
     event.preventDefault();
+    if (!editing || saving) return;
     setSaving(true);
     setError("");
     setSaved(false);
     try {
       await updateUser(info);
       setSaved(true);
+      setEditing(false);
     } catch (error) {
       setError(error instanceof Error ? error.message : "Unable to save your information.");
     } finally {
@@ -104,20 +113,104 @@ function UserInfoForm({ user }: { user: User }) {
               autoComplete={field.autoComplete}
               required={field.name === "name" || field.name === "email"}
               maxLength={field.maxLength}
-              value={info[field.name]}
+              value={editing ? info[field.name] : user[field.name]}
+              readOnly={!editing || field.name === "email"}
               onChange={(event) => {
                 setInfo({ ...info, [field.name]: event.target.value });
                 setSaved(false);
               }}
-              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/40 dark:border-slate-600 dark:bg-slate-800"
+              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/40 read-only:bg-gray-50 read-only:text-gray-500 dark:border-slate-600 dark:bg-slate-800 dark:read-only:bg-slate-950 dark:read-only:text-slate-400"
             />
+            {field.name === "email" && <p className="mt-1 text-sm text-gray-500 dark:text-slate-400">Your email address cannot be changed.</p>}
           </div>
         ))}
         {error && <p role="alert" className="text-red-600 dark:text-red-400">{error}</p>}
         {saved && <p role="status" className="text-green-700 dark:text-green-400">Your information has been saved.</p>}
-        <Button type="submit" disabled={saving}>{saving ? "Saving…" : "Save information"}</Button>
+        {editing ? (
+          <div className="flex flex-wrap gap-3">
+            <Button type="submit" disabled={saving}>{saving ? "Saving…" : "Save information"}</Button>
+            <Button type="button" variant="outline" onClick={() => {
+              setEditing(false);
+              setError("");
+            }}>Cancel</Button>
+          </div>
+        ) : (
+          <Button type="button" onClick={() => {
+            setInfo({ name: user.name, email: user.email, address: user.address, city: user.city, zipcode: user.zipcode });
+            setSaved(false);
+            setError("");
+            setEditing(true);
+          }}>Edit Info</Button>
+        )}
       </fieldset>
     </form>
+  );
+}
+
+function ChangePasswordForm() {
+  const [editing, setEditing] = useState(false);
+  const [oldPassword, setOldPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [saved, setSaved] = useState(false);
+
+  async function handleSubmit(event: React.SubmitEvent) {
+    event.preventDefault();
+    if (saving) return;
+    setSaving(true);
+    setError("");
+    setSaved(false);
+    try {
+      await api("/profile/password", {
+        method: "PUT", body: JSON.stringify({ oldPassword, newPassword }),
+      });
+      setOldPassword("");
+      setNewPassword("");
+      setEditing(false);
+      setSaved(true);
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Unable to change your password.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div className="rounded-xl border border-gray-200 bg-white p-6 dark:border-slate-700 dark:bg-slate-900">
+      <h3 className="mb-4 text-lg font-semibold">Password</h3>
+      {saved && <p role="status" className="mb-4 text-green-700 dark:text-green-400">Your password has been changed.</p>}
+      {editing ? (
+        <form onSubmit={handleSubmit}>
+          <fieldset disabled={saving} className="space-y-4">
+            <div>
+              <label htmlFor="old-password" className="mb-1 block text-sm font-medium">Current password</label>
+              <input id="old-password" name="oldPassword" type="password" autoComplete="current-password" required maxLength={128} value={oldPassword} onChange={(event) => setOldPassword(event.target.value)} className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/40 dark:border-slate-600 dark:bg-slate-800" />
+            </div>
+            <div>
+              <label htmlFor="new-password" className="mb-1 block text-sm font-medium">New password</label>
+              <input id="new-password" name="newPassword" type="password" autoComplete="new-password" required minLength={8} maxLength={128} value={newPassword} onChange={(event) => setNewPassword(event.target.value)} aria-describedby="new-password-help" className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/40 dark:border-slate-600 dark:bg-slate-800" />
+              <p id="new-password-help" className="mt-1 text-sm text-gray-500 dark:text-slate-400">Use 8–128 characters.</p>
+            </div>
+            {error && <p role="alert" className="text-red-600 dark:text-red-400">{error}</p>}
+            <div className="flex flex-wrap gap-3">
+              <Button type="submit" disabled={saving}>{saving ? "Saving…" : "Save password"}</Button>
+              <Button type="button" variant="outline" onClick={() => {
+                setEditing(false);
+                setOldPassword("");
+                setNewPassword("");
+                setError("");
+              }}>Cancel</Button>
+            </div>
+          </fieldset>
+        </form>
+      ) : (
+        <Button type="button" variant="outline" onClick={() => {
+          setSaved(false);
+          setEditing(true);
+        }}>Change password</Button>
+      )}
+    </div>
   );
 }
 
@@ -145,7 +238,47 @@ function Orders({ userId }: { userId: string }) {
   return (
     <div className="space-y-6">
       {query.data.map((order) => (
-        <article key={order.id} className="rounded-xl border border-gray-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
+        <Link
+          key={order.id}
+          to={`${accountSectionPath("orders")}&order=${encodeURIComponent(order.id)}`}
+          className="block rounded-xl border border-gray-200 bg-white p-5 transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-700 dark:bg-slate-900 dark:hover:border-primary"
+        >
+          <div className="flex flex-wrap justify-between gap-3">
+            <div className="min-w-0">
+              <h3 className="font-semibold break-all">Order #{order.id}</h3>
+              <time dateTime={order.createdAt} className="text-sm text-gray-500 dark:text-slate-400">{new Date(order.createdAt).toLocaleString()}</time>
+            </div>
+            <span className="h-fit rounded-full bg-rose-50 px-3 py-1 text-sm text-primary dark:bg-slate-800">Placed</span>
+          </div>
+          <div className="mt-4 flex flex-wrap justify-between gap-3">
+            <span className="text-sm text-gray-600 dark:text-slate-300">{order.items.reduce((total, item) => total + item.quantity, 0)} items</span>
+            <span className="font-bold text-primary">Total: {formatPrice(order.total)}</span>
+          </div>
+          <span className="mt-3 inline-block text-sm text-primary underline">View order details</span>
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+function OrderDetails({ userId, orderId }: { userId: string; orderId: string }) {
+  const query = useQuery({
+    queryKey: ["orders", userId, orderId],
+    queryFn: ({ signal }) => api<Order>(`/orders/${encodeURIComponent(orderId)}`, { signal }),
+    retry: 1,
+  });
+  const order = query.data;
+
+  return (
+    <div>
+      <Link to={accountSectionPath("orders")} className="mb-6 inline-block text-primary underline">Back to orders</Link>
+      {query.isPending ? <p role="status">Loading order details…</p> : query.isError ? (
+        <div role="alert">
+          <p>{query.error.message}</p>
+          <Button onClick={() => void query.refetch()} className="mt-3">Try again</Button>
+        </div>
+      ) : order ? (
+        <article className="rounded-xl border border-gray-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
           <div className="flex flex-wrap justify-between gap-3 border-b border-gray-100 pb-4 dark:border-slate-700">
             <div className="min-w-0">
               <h3 className="font-semibold break-all">Order #{order.id}</h3>
@@ -165,10 +298,16 @@ function Orders({ userId }: { userId: string }) {
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-sm text-gray-600 dark:text-slate-300">Ship to: {order.shipping.name}, {order.shipping.address}, {order.shipping.city}, {order.shipping.zipcode}</p>
+          <div className="mt-4 border-t border-gray-100 pt-4 text-sm dark:border-slate-700">
+            <h4 className="mb-2 font-semibold">Shipping information</h4>
+            <p>{order.shipping.name}</p>
+            <p>{order.shipping.email}</p>
+            <p>{order.shipping.address}</p>
+            <p>{order.shipping.city}, {order.shipping.zipcode}</p>
+          </div>
           <p className="mt-4 text-right font-bold text-primary">Total: {formatPrice(order.total)}</p>
         </article>
-      ))}
+      ) : null}
     </div>
   );
 }

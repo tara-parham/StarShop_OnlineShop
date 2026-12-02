@@ -13,6 +13,12 @@ export function hashPassword(password: string) {
 }
 const digest = (token: string) =>
   createHash("sha256").update(token).digest("hex");
+function verifyPassword(password: string, passwordHash?: string) {
+  const [salt, expected] = (
+    passwordHash ?? `${"0".repeat(32)}:${"0".repeat(128)}`
+  ).split(":");
+  return timingSafeEqual(scryptSync(password, salt, 64), Buffer.from(expected, "hex"));
+}
 export class AuthService {
   constructor(private repository: ShopRepository) {}
   register(
@@ -33,24 +39,23 @@ export class AuthService {
   login(email: string, password: string) {
     const account = this.repository.account(email);
     // Run scrypt even for unknown users to avoid a cheap account-existence timing signal.
-    const [salt, expected] = (
-      account?.passwordHash ?? `${"0".repeat(32)}:${"0".repeat(128)}`
-    ).split(":");
-    const valid = timingSafeEqual(
-      scryptSync(password, salt, 64),
-      Buffer.from(expected, "hex"),
-    );
+    const valid = verifyPassword(password, account?.passwordHash);
     if (!account || !valid)
       throw new AppError(401, "Incorrect email or password.");
     const { id, name, role, address, city, zipcode } = account;
     return { id, email, name, role, address, city, zipcode };
   }
   updateUser(user: User, info: UserInfo) {
-    const existing = this.repository.account(info.email);
-    if (existing && existing.id !== user.id)
-      throw new AppError(409, "An account already exists for this email.");
+    if (info.email !== user.email)
+      throw new AppError(400, "Email cannot be changed.");
     this.repository.updateUser(user.id, info);
     return { ...user, ...info };
+  }
+  changePassword(user: User, oldPassword: string, newPassword: string) {
+    const account = this.repository.account(user.email);
+    if (!account || !verifyPassword(oldPassword, account.passwordHash))
+      throw new AppError(400, "Your current password is incorrect.");
+    this.repository.updatePassword(user.id, hashPassword(newPassword));
   }
   createSession(user: User) {
     const token = randomBytes(32).toString("hex");

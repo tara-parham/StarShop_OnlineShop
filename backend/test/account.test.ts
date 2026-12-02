@@ -39,16 +39,21 @@ test("profiles and orders are validated, private, and persistent", async () => {
   }
   try {
     assert.equal((await request("/profile", "PUT", "", {})).status, 401);
+    assert.equal((await request("/profile/password", "PUT", "", {})).status, 401);
     assert.equal((await request("/orders")).status, 401);
+    assert.equal((await request("/orders/missing")).status, 401);
     assert.equal((await request("/orders", "POST", "", {})).status, 401);
     const first = await register("first@example.com");
     const second = await register("second@example.com");
     assert.equal(first.user.address, "");
-    const info = { name: "Updated Customer", email: "updated@example.com", address: "12 Main St", city: "Boston", zipcode: "02108" };
+    const info = { name: "Updated Customer", email: first.user.email, address: "12 Main St", city: "Boston", zipcode: "02108" };
     assert.equal((await request("/profile", "PUT", first.cookie, { ...info, email: "invalid" })).status, 400);
     assert.equal((await request("/profile", "PUT", first.cookie, { ...info, name: " " })).status, 400);
     assert.equal((await request("/profile", "PUT", first.cookie, { ...info, address: "a".repeat(301) })).status, 400);
-    assert.equal((await request("/profile", "PUT", first.cookie, { ...info, email: second.user.email })).status, 409);
+    assert.equal((await request("/profile", "PUT", first.cookie, { ...info, email: second.user.email })).status, 400);
+    assert.equal((await request("/profile", "PUT", first.cookie, { ...info, email: "changed@example.com" })).status, 400);
+    assert.equal(repository.account("changed@example.com"), undefined);
+    assert.equal(repository.account(first.user.email)?.name, "Customer");
     const saved = await request("/profile", "PUT", first.cookie, { ...info, role: "admin", id: second.user.id, passwordHash: "overwritten" });
     assert.equal(saved.status, 200);
     assert.deepEqual((await saved.json()).user, { ...info, id: first.user.id, role: "customer" });
@@ -60,6 +65,28 @@ test("profiles and orders are validated, private, and persistent", async () => {
     assert.equal(login.status, 200);
     assert.equal((await login.json()).user.address, info.address);
     assert.deepEqual(await (await request("/orders", "GET", first.cookie)).json(), []);
+
+    const newPassword = "new-account-test-password";
+    const passwordHash = repository.account(info.email)!.passwordHash;
+    assert.equal((await request("/profile/password", "PUT", first.cookie, { oldPassword: "wrong-password", newPassword })).status, 400);
+    for (const newPassword of ["short", "a".repeat(129)]) {
+      assert.equal((await request("/profile/password", "PUT", first.cookie, { oldPassword: "account-test-password", newPassword })).status, 400);
+    }
+    assert.equal((await request("/profile/password", "PUT", first.cookie, { newPassword })).status, 400);
+    assert.equal(repository.account(info.email)!.passwordHash, passwordHash);
+    const passwordResponse = await request("/profile/password", "PUT", first.cookie, {
+      oldPassword: "account-test-password", newPassword, userId: second.user.id,
+    });
+    assert.equal(passwordResponse.status, 204);
+    const updatedHash = repository.account(info.email)!.passwordHash;
+    assert.notEqual(updatedHash, passwordHash);
+    assert.notEqual(updatedHash, newPassword);
+    assert.match(updatedHash, /^[a-f0-9]{32}:[a-f0-9]{128}$/);
+    assert.equal((await request("/auth/login", "POST", "", { email: info.email, password: "account-test-password" })).status, 401);
+    const updatedLogin = await request("/auth/login", "POST", "", { email: info.email, password: newPassword });
+    assert.equal(updatedLogin.status, 200);
+    assert.deepEqual((await updatedLogin.json()).user, me);
+    assert.equal(new AuthService(repository).login(second.user.email, "account-test-password").id, second.user.id);
 
     const product = repository.products().find((item) => item.inStock)!;
     const input = { shipping: info, items: [{ productId: product.id, quantity: 2, price: 0.01 }], total: 0.02, userId: second.user.id };
@@ -84,18 +111,27 @@ test("profiles and orders are validated, private, and persistent", async () => {
     assert.deepEqual(order.shipping, info);
     assert.deepEqual(await (await request("/orders", "GET", first.cookie)).json(), [order]);
     assert.deepEqual(await (await request("/orders", "GET", second.cookie)).json(), []);
+    assert.deepEqual(await (await request(`/orders/${order.id}`, "GET", first.cookie)).json(), order);
+    assert.equal((await request(`/orders/${order.id}`, "GET", second.cookie)).status, 404);
+    assert.equal((await request("/orders/missing", "GET", first.cookie)).status, 404);
     repository.saveProduct({ ...product, name: "New name", price: 999 });
     repository.deleteProduct(product.id);
     assert.deepEqual(repository.orders(first.user.id), [order]);
+    assert.deepEqual(await (await request(`/orders/${order.id}`, "GET", first.cookie)).json(), order);
     assert.equal((await request("/auth/logout", "POST", first.cookie)).status, 204);
     assert.equal((await request("/orders", "GET", first.cookie)).status, 401);
     assert.equal((await request("/profile", "PUT", first.cookie, info)).status, 401);
+    assert.equal((await request("/profile/password", "PUT", first.cookie, { oldPassword: newPassword, newPassword: "another-password" })).status, 401);
+    assert.equal((await request(`/orders/${order.id}`, "GET", first.cookie)).status, 401);
 
     await new Promise<void>((resolve) => server.close(() => resolve()));
     repository.close();
     repository = new SqliteRepository(path);
     assert.deepEqual(repository.orders(first.user.id), [order]);
-    assert.deepEqual(new AuthService(repository).login(info.email, "account-test-password"), me);
+    assert.deepEqual(new AuthService(repository).login(info.email, newPassword), me);
+    assert.throws(() => new AuthService(repository).login(info.email, "account-test-password"));
+    assert.deepEqual(repository.order(first.user.id, order.id), order);
+    assert.equal(repository.order(second.user.id, order.id), undefined);
     assert.deepEqual(repository.orders(second.user.id), []);
   } finally {
     if (server.listening) await new Promise<void>((resolve) => server.close(() => resolve()));

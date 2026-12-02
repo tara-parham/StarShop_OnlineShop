@@ -8,6 +8,10 @@ export const credentialsSchema = z.object({
   password: z.string().min(8).max(128),
 });
 export const registrationSchema = credentialsSchema.extend({ name: text(100) });
+export const passwordChangeSchema = z.object({
+  oldPassword: z.string().min(1).max(128),
+  newPassword: credentialsSchema.shape.password,
+});
 export const userInfoSchema = z.object({
   name: text(100),
   email: credentialsSchema.shape.email,
