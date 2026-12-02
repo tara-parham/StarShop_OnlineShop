@@ -10,18 +10,18 @@ const categories: { title: Category; desc: string; icon: string }[] = [
 
 export function Categories() {
   return (
-    <section className="py-12 px-4 max-w-7xl mx-auto">
-      <h2 className="text-2xl font-bold text-center text-gray-800 dark:text-slate-100 mb-8">
+    <section className="store-container py-12 sm:py-16">
+      <h2 className="section-heading text-center mb-8">
         Featured Categories
       </h2>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-5">
         {categories.map((cat) => (
           <Link
             to={`/products?Category=${encodeURIComponent(cat.title)}`}
-            className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-rose-100 dark:border-slate-800 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all text-center group cursor-pointer"
+            className="p-4 sm:p-6 rounded-2xl bg-white dark:bg-slate-900 border border-rose-100 dark:border-slate-800 shadow-sm hover:border-rose-300 dark:hover:border-slate-600 hover:shadow-md transition-all text-center group cursor-pointer"
             key={cat.title}
           >
-            <span className="text-4xl mb-3 block group-hover:scale-110 transition-transform">
+            <span className="text-3xl sm:text-4xl mb-4 block group-hover:scale-105 transition-transform">
               {cat.icon}
             </span>
             <h3 className="font-semibold text-gray-800 dark:text-slate-100">

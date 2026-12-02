@@ -47,18 +47,23 @@ export function ProductsPage() {
   }, [products, selectedCategory, maxPrice, searchQuery, sortBy]);
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="max-w-md mb-8 mx-auto">
-        <input
-          type="text"
-          placeholder="Product Search..."
-          value={searchQuery}
-          onChange={(e) => setFilter("search", e.target.value)}
-          className="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/40 text-sm"
-        />
+    <div className="store-container py-8 sm:py-12">
+      <div className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+        <h1 className="page-heading">Our collection</h1>
+        <div className="w-full sm:max-w-sm">
+          <label htmlFor="product-search" className="field-label">Search products</label>
+          <input
+            id="product-search"
+            type="text"
+            placeholder="Product Search..."
+            value={searchQuery}
+            onChange={(e) => setFilter("search", e.target.value)}
+            className="field-input"
+          />
+        </div>
       </div>
 
-      <div className="flex flex-col md:flex-row gap-8 items-start">
+      <div className="flex flex-col lg:flex-row gap-6 lg:gap-8 items-start">
         <ProductsFilter
           categories={categories}
           maxPrice={maxPrice}
@@ -67,15 +72,16 @@ export function ProductsPage() {
           onSelectedCategory={(value) => setFilter("Category", value)}
           selectedCategory={selectedCategory}
         />
-        <div className="w-full flex-1">
-          <div className="flex justify-between items-center mb-6">
+        <div className="w-full min-w-0 flex-1">
+          <div className="flex flex-wrap justify-between items-center gap-3 mb-5">
             <span className="text-sm font-semibold text-gray-600 dark:text-slate-300">
               Showing {filteredProducts.length} products
             </span>
             <select
+              aria-label="Sort products"
               value={sortBy}
               onChange={(e) => setFilter("sort", e.target.value)}
-              className="border border-gray-200 dark:border-slate-700 rounded-lg px-3 py-1.5 text-sm bg-rose-50 dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/40"
+              className="field-input w-auto text-sm"
             >
               <option value="default">Default</option>
               <option value="price-asc">Price: Low to High</option>
@@ -89,7 +95,7 @@ export function ProductsPage() {
               No products found with these specifications! 🧐
             </div>
           ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-2 gap-3 sm:gap-6 md:grid-cols-3">
               {filteredProducts.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}

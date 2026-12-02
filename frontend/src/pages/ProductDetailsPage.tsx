@@ -26,8 +26,8 @@ export function ProductDetailsPage() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="text-sm text-gray-500 dark:text-slate-400 mb-6 flex items-center gap-2">
+    <div className="store-container py-8 sm:py-12">
+      <div className="text-sm text-gray-500 dark:text-slate-400 mb-6 flex flex-wrap items-center gap-x-2 gap-y-1">
         <Link to="/" className="hover:text-primary transition-colors">
           Home
         </Link>
@@ -36,13 +36,13 @@ export function ProductDetailsPage() {
           Products
         </Link>
         <span>/</span>
-        <span className="text-gray-800 dark:text-slate-100 font-medium">
+        <span className="text-gray-800 dark:text-slate-100 font-medium break-words">
           {product.name}
         </span>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-800">
-        <div className="flex items-center justify-center bg-gray-50 dark:bg-slate-950 overflow-hidden rounded-xl p-6">
+      <div className="surface grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12 lg:p-8">
+        <div className="flex min-w-0 items-center justify-center bg-gray-50 dark:bg-slate-950 overflow-hidden rounded-xl p-6 sm:p-8">
           <img
             className="w-full max-h-96 object-contain hover:scale-105 transition-transform duration-300"
             src={product.image}
@@ -50,14 +50,14 @@ export function ProductDetailsPage() {
           />
         </div>
 
-        <div className="flex flex-col justify-between">
+        <div className="flex min-w-0 flex-col justify-between gap-4 py-1">
           <div>
             <div className="flex items-center justify-between gap-4 mb-4">
               <div className="min-w-0">
                 <span className="inline-block text-primary bg-primary/10 text-sm font-semibold px-3 py-1 rounded-full mb-3">
                   {product.category}
                 </span>
-                <h1 className="font-bold text-2xl md:text-3xl text-gray-900 dark:text-slate-100">
+                <h1 className="font-bold text-2xl lg:text-3xl leading-tight tracking-tight text-gray-900 dark:text-slate-100 [overflow-wrap:anywhere]">
                   {product.name}
                 </h1>
               </div>
@@ -83,12 +83,12 @@ export function ProductDetailsPage() {
             </p>
           </div>
 
-          <div className="border-t pt-6">
+          <div className="border-t border-gray-100 pt-6 dark:border-slate-800">
             <div className="flex items-center justify-between mb-6">
               <span className="text-gray-500 dark:text-slate-400">
                 Final Price:
               </span>
-              <span className="text-2xl font-bold text-primary">
+              <span className="price text-3xl">
                 {formatPrice(product.price)}
               </span>
             </div>

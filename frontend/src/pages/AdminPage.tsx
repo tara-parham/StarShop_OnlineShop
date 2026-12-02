@@ -47,17 +47,17 @@ export function AdminPage() {
     }
   }
   return (
-    <div className="max-w-6xl mx-auto px-4 py-10 space-y-6">
+    <div className="store-container py-8 sm:py-12 space-y-6">
       <div>
         <p className="text-primary text-sm font-semibold uppercase tracking-widest">
           Store workspace
         </p>
-        <h1 className="text-3xl font-bold mt-2">Administration</h1>
+        <h1 className="page-heading mt-2">Administration</h1>
         <p className="text-gray-500 dark:text-slate-400 mt-2">
           Manage your collection and make the storefront your own.
         </p>
       </div>
-      <div className="flex gap-3" aria-label="Admin sections">
+      <div className="flex flex-wrap gap-3" aria-label="Admin sections">
         <Button
           variant={tab === "products" ? "primary" : "outline"}
           onClick={() => setTab("products")}
@@ -91,7 +91,7 @@ export function AdminPage() {
         />
       ) : (
         <>
-          <div className="flex justify-between items-center">
+          <div className="flex flex-wrap justify-between items-center gap-4">
             <h2 className="text-xl font-semibold">
               Your collection{" "}
               <span className="text-gray-500 dark:text-slate-400">
@@ -150,7 +150,7 @@ export function AdminPage() {
                         </div>
                       </div>
                     </td>
-                    <td className="p-3">{formatPrice(p.price)}</td>
+                    <td className="price whitespace-nowrap p-3">{formatPrice(p.price)}</td>
                     <td className="p-3 whitespace-nowrap">
                       {p.inStock ? "In stock" : "Out of stock"}
                     </td>

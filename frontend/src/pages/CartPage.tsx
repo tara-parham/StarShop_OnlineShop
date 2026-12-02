@@ -25,7 +25,7 @@ export function CartPage() {
         </p>
         <Link
           to="/products"
-          className="px-6 py-3 bg-primary hover:bg-primaryHover text-white font-md rounded-xl shadow-lg transition-all shadow-primary/50"
+          className="action-link"
         >
           Start Shopping
         </Link>
@@ -34,8 +34,8 @@ export function CartPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <h1 className="text-3xl font-bold text-rose-950 dark:text-rose-100 mb-8">
+    <div className="store-container py-8 sm:py-12">
+      <h1 className="page-heading mb-8">
         Shopping Cart
       </h1>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
@@ -43,44 +43,44 @@ export function CartPage() {
           {cart.map((item) => (
             <div
               key={item.id}
-              className="bg-rose-100 dark:bg-zinc-900 border border-rose-950 dark:border-slate-700 rounded-xl p-4 sm:p-6 flex flex-col sm:flex-row items-center gap-4 justify-between"
+              className="surface flex flex-col xl:flex-row xl:items-center gap-5 justify-between"
             >
-              <div className="flex items-center w-full sm:w-auto gap-4">
+              <div className="flex min-w-0 items-center w-full xl:flex-1 gap-4">
                 <img
                   src={item.image}
                   alt={item.name}
-                  className="w-20 h-20 object-cover rounded-lg border border-primary"
+                  className="w-20 h-20 shrink-0 object-cover rounded-xl border border-gray-100 dark:border-slate-800"
                 />
-                <div>
-                  <h3 className="text-lg font-semibold text-slate-800 dark:text-white">
+                <div className="min-w-0">
+                  <h3 className="text-base font-semibold text-slate-800 dark:text-white [overflow-wrap:anywhere]">
                     {item.name}
                   </h3>
-                  <p className="text-sm text-slate-700 dark:text-white">
+                  <p className="mt-1 text-sm text-slate-500 dark:text-slate-400 tabular-nums">
                     {formatPrice(item.price)} each
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between w-full sm:w-auto sm:gap-6">
-                <div className="flex items-center gap-1">
-                  <Button onClick={() => updateQuantity(item.id, 1)} size="sm" className="dark:bg-rose-900 dark:hover:bg-rose-700">
+              <div className="flex shrink-0 items-center justify-between w-full xl:w-auto gap-3">
+                <div className="flex items-center gap-1 rounded-xl border border-gray-200 p-1 dark:border-slate-700">
+                  <Button onClick={() => updateQuantity(item.id, 1)} variant="icon" size="sm" aria-label={`Increase quantity of ${item.name}`}>
                     +
                   </Button>
-                  <span className="w-8 text-center font-medium text-xl">
+                  <span className="min-w-6 text-center font-semibold text-sm tabular-nums">
                     {item.quantity}
                   </span>
-                  <Button onClick={() => updateQuantity(item.id, -1)} size="sm" className="dark:bg-rose-900 dark:hover:bg-rose-700">
+                  <Button onClick={() => updateQuantity(item.id, -1)} variant="icon" size="sm" aria-label={`Decrease quantity of ${item.name}`}>
                     -
                   </Button>
                 </div>
 
                 <div className="text-right">
-                  <p className="text-lg font-bold w-24">
+                  <p className="price whitespace-nowrap text-lg">
                     {formatPrice(item.price * item.quantity)}
                   </p>
                 </div>
 
-                <Button onClick={() => removeFromCart(item.id)} className="dark:bg-rose-900 dark:hover:bg-rose-700">
+                <Button onClick={() => removeFromCart(item.id)} variant="icon" size="sm" aria-label={`Remove ${item.name} from cart`}>
                   <Trash2 size={20} strokeWidth={2} />
                 </Button>
               </div>
@@ -89,8 +89,8 @@ export function CartPage() {
         </div>
 
         <div className="lg:col-span-4">
-          <div className="rounded-xl p-6 sticky top-24">
-            <h2 className="text-xl font-bold text-rose-900 mb-6">
+          <div className="surface lg:sticky lg:top-28">
+            <h2 className="section-heading mb-6">
               Order Summary
             </h2>
             <div className="text-sm space-y-4 text-slate-600 dark:text-slate-300">
@@ -114,9 +114,9 @@ export function CartPage() {
                   {formatPrice(taxPrice)}
                 </span>
               </div>
-              <div className="border-t border-slate-700 pt-4 flex justify-between text-base font-bold">
+              <div className="border-t border-gray-200 dark:border-slate-700 pt-5 flex justify-between items-center text-base font-bold">
                 <span>Total</span>
-                <span className="text-slate-950 text-xl  dark:text-rose-300">
+                <span className="price text-2xl">
                   {formatPrice(finalPrice)}
                 </span>
               </div>
@@ -124,12 +124,12 @@ export function CartPage() {
             <div className="mt-6 text-center flex flex-col gap-3">
               <Link
                 to="/checkout"
-                className="mt-2 bg-primary py-2 px-4 rounded-lg text-white transition-colors hover:bg-primaryHover"
+                className="action-link w-full"
               >
                 Proceed to Checkout
               </Link>
               <Link
-                className="border border-primary py-2 px-4 rounded-full text-slate-900 dark:text-slate-100 transition-colors hover:bg-primary hover:text-white"
+                className="action-link-outline w-full"
                 to="/products"
               >
                 Continue Shopping

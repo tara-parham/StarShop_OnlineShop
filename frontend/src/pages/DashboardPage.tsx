@@ -27,18 +27,18 @@ export function DashboardPage() {
   if (!user) return <Navigate to="/login" replace />;
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-10">
-      <h1 className="text-3xl font-bold mb-2">My Account</h1>
-      <p className="mb-8 text-gray-600 dark:text-slate-300">Hello, {user.name}</p>
+    <div className="store-container py-8 sm:py-12">
+      <h1 className="page-heading mb-2">My Account</h1>
+      <p className="mb-8 text-gray-600 dark:text-slate-300 break-words">Hello, {user.name}</p>
       <div className="grid grid-cols-1 md:grid-cols-[220px_minmax(0,1fr)] gap-8 items-start">
-        <aside className="rounded-xl border border-rose-100 bg-rose-50 p-4 dark:border-slate-700 dark:bg-slate-900">
-          <nav aria-label="Account sections" className="space-y-2">
+        <aside className="surface p-3 md:sticky md:top-28">
+          <nav aria-label="Account sections" className="grid grid-cols-2 gap-1 md:flex md:flex-col">
             {accountSections.map((item) => (
               <Link
                 key={item.id}
                 to={accountSectionPath(item.id)}
                 aria-current={section.id === item.id ? "page" : undefined}
-                className={`block rounded-lg px-4 py-3 font-medium transition-colors ${section.id === item.id ? "bg-primary text-white" : "hover:bg-rose-100 dark:hover:bg-slate-800"}`}
+                className={`block rounded-xl px-4 py-3 text-sm font-semibold transition-colors ${section.id === item.id ? "bg-primary text-white dark:bg-rose-600" : "text-gray-600 hover:bg-rose-50 dark:text-slate-300 dark:hover:bg-slate-800"}`}
               >
                 {item.label}
               </Link>
@@ -51,7 +51,7 @@ export function DashboardPage() {
           {error && <p role="alert" className="mt-4 text-sm text-red-600 dark:text-red-400">{error}</p>}
         </aside>
         <section aria-labelledby="account-heading" className="min-w-0">
-          <h2 id="account-heading" className="text-2xl font-semibold mb-6">{section.id === "orders" && orderId ? "Order details" : section.label}</h2>
+          <h2 id="account-heading" className="section-heading mb-5">{section.id === "orders" && orderId ? "Order details" : section.label}</h2>
           {section.id === "userInfo" && (
             <div key={user.id} className="space-y-6">
               <UserInfoForm user={user} />
@@ -101,11 +101,11 @@ function UserInfoForm({ user }: { user: User }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="rounded-xl border border-gray-200 bg-white p-6 dark:border-slate-700 dark:bg-slate-900">
-      <fieldset disabled={saving} className="space-y-4">
+    <form onSubmit={handleSubmit} className="surface">
+      <fieldset disabled={saving} className="space-y-5">
         {fields.map((field) => (
           <div key={field.name}>
-            <label htmlFor={`profile-${field.name}`} className="mb-1 block text-sm font-medium">{field.label}</label>
+            <label htmlFor={`profile-${field.name}`} className="field-label">{field.label}</label>
             <input
               id={`profile-${field.name}`}
               name={field.name}
@@ -119,7 +119,7 @@ function UserInfoForm({ user }: { user: User }) {
                 setInfo({ ...info, [field.name]: event.target.value });
                 setSaved(false);
               }}
-              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/40 read-only:bg-gray-50 read-only:text-gray-500 dark:border-slate-600 dark:bg-slate-800 dark:read-only:bg-slate-950 dark:read-only:text-slate-400"
+              className="field-input"
             />
             {field.name === "email" && <p className="mt-1 text-sm text-gray-500 dark:text-slate-400">Your email address cannot be changed.</p>}
           </div>
@@ -177,19 +177,19 @@ function ChangePasswordForm() {
   }
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-6 dark:border-slate-700 dark:bg-slate-900">
+    <div className="surface">
       <h3 className="mb-4 text-lg font-semibold">Password</h3>
       {saved && <p role="status" className="mb-4 text-green-700 dark:text-green-400">Your password has been changed.</p>}
       {editing ? (
         <form onSubmit={handleSubmit}>
-          <fieldset disabled={saving} className="space-y-4">
+          <fieldset disabled={saving} className="space-y-5">
             <div>
-              <label htmlFor="old-password" className="mb-1 block text-sm font-medium">Current password</label>
-              <input id="old-password" name="oldPassword" type="password" autoComplete="current-password" required maxLength={128} value={oldPassword} onChange={(event) => setOldPassword(event.target.value)} className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/40 dark:border-slate-600 dark:bg-slate-800" />
+              <label htmlFor="old-password" className="field-label">Current password</label>
+              <input id="old-password" name="oldPassword" type="password" autoComplete="current-password" required maxLength={128} value={oldPassword} onChange={(event) => setOldPassword(event.target.value)} className="field-input" />
             </div>
             <div>
-              <label htmlFor="new-password" className="mb-1 block text-sm font-medium">New password</label>
-              <input id="new-password" name="newPassword" type="password" autoComplete="new-password" required minLength={8} maxLength={128} value={newPassword} onChange={(event) => setNewPassword(event.target.value)} aria-describedby="new-password-help" className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/40 dark:border-slate-600 dark:bg-slate-800" />
+              <label htmlFor="new-password" className="field-label">New password</label>
+              <input id="new-password" name="newPassword" type="password" autoComplete="new-password" required minLength={8} maxLength={128} value={newPassword} onChange={(event) => setNewPassword(event.target.value)} aria-describedby="new-password-help" className="field-input" />
               <p id="new-password-help" className="mt-1 text-sm text-gray-500 dark:text-slate-400">Use 8–128 characters.</p>
             </div>
             {error && <p role="alert" className="text-red-600 dark:text-red-400">{error}</p>}
@@ -241,7 +241,7 @@ function Orders({ userId }: { userId: string }) {
         <Link
           key={order.id}
           to={`${accountSectionPath("orders")}&order=${encodeURIComponent(order.id)}`}
-          className="block rounded-xl border border-gray-200 bg-white p-5 transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-slate-700 dark:bg-slate-900 dark:hover:border-primary"
+          className="surface block transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:hover:border-primary"
         >
           <div className="flex flex-wrap justify-between gap-3">
             <div className="min-w-0">
@@ -252,7 +252,7 @@ function Orders({ userId }: { userId: string }) {
           </div>
           <div className="mt-4 flex flex-wrap justify-between gap-3">
             <span className="text-sm text-gray-600 dark:text-slate-300">{order.items.reduce((total, item) => total + item.quantity, 0)} items</span>
-            <span className="font-bold text-primary">Total: {formatPrice(order.total)}</span>
+            <span className="price">Total: {formatPrice(order.total)}</span>
           </div>
           <span className="mt-3 inline-block text-sm text-primary underline">View order details</span>
         </Link>
@@ -278,7 +278,7 @@ function OrderDetails({ userId, orderId }: { userId: string; orderId: string }) 
           <Button onClick={() => void query.refetch()} className="mt-3">Try again</Button>
         </div>
       ) : order ? (
-        <article className="rounded-xl border border-gray-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
+        <article className="surface">
           <div className="flex flex-wrap justify-between gap-3 border-b border-gray-100 pb-4 dark:border-slate-700">
             <div className="min-w-0">
               <h3 className="font-semibold break-all">Order #{order.id}</h3>
@@ -288,24 +288,24 @@ function OrderDetails({ userId, orderId }: { userId: string; orderId: string }) 
           </div>
           <ul className="divide-y divide-gray-100 dark:divide-slate-700">
             {order.items.map((item) => (
-              <li key={item.productId} className="flex items-center gap-4 py-4">
+              <li key={item.productId} className="flex flex-wrap sm:flex-nowrap items-center gap-3 sm:gap-4 py-4">
                 <img src={item.image} alt="" className="h-14 w-14 shrink-0 rounded-lg bg-gray-50 object-contain" />
                 <div className="min-w-0 flex-1">
-                  <p className="font-medium">{item.name}</p>
+                  <p className="font-medium [overflow-wrap:anywhere]">{item.name}</p>
                   <p className="text-sm text-gray-500 dark:text-slate-400">Qty: {item.quantity} × {formatPrice(item.price)}</p>
                 </div>
-                <span className="font-medium">{formatPrice(item.price * item.quantity)}</span>
+                <span className="price ml-auto whitespace-nowrap">{formatPrice(item.price * item.quantity)}</span>
               </li>
             ))}
           </ul>
-          <div className="mt-4 border-t border-gray-100 pt-4 text-sm dark:border-slate-700">
+          <div className="mt-4 border-t border-gray-100 pt-5 text-sm leading-relaxed break-words dark:border-slate-700">
             <h4 className="mb-2 font-semibold">Shipping information</h4>
             <p>{order.shipping.name}</p>
             <p>{order.shipping.email}</p>
             <p>{order.shipping.address}</p>
             <p>{order.shipping.city}, {order.shipping.zipcode}</p>
           </div>
-          <p className="mt-4 text-right font-bold text-primary">Total: {formatPrice(order.total)}</p>
+          <p className="price mt-6 text-right text-xl">Total: {formatPrice(order.total)}</p>
         </article>
       ) : null}
     </div>
@@ -318,7 +318,7 @@ function Favorites() {
     <>
       {error && <div role="alert" className="mb-4"><p>{error}</p><Button onClick={retry} className="mt-3">Try again</Button></div>}
       {loading ? <p role="status">Loading your favorites…</p> : favorites.length ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+        <div className="grid grid-cols-2 gap-3 sm:gap-6 xl:grid-cols-3">
           {favorites.map((product) => <ProductCard key={product.id} product={product} />)}
         </div>
       ) : !error ? (

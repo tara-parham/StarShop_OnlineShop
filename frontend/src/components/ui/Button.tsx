@@ -13,28 +13,25 @@ export function Button({
   className = "",
   ...props
 }: ButtonProps) {
-  const baseStyles =
-    "rounded-2xl font-medium transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed";
+  const baseStyles = "button-base";
 
   const normalSizes = {
-    sm: "px-3 py-1.5 text-sm",
-    md: "px-4 py-2 text-base",
-    lg: "px-6 py-3 text-lg",
+    sm: "min-h-10 px-3.5 py-2 text-sm",
+    md: "min-h-11 px-5 py-2.5 text-sm",
+    lg: "min-h-12 px-6 py-3 text-base",
   };
 
   const iconSizes = {
-    sm: "p-1.5 text-sm",
-    md: "p-2.5 text-base",
-    lg: "p-3.5 text-lg",
+    sm: "h-9 w-9 text-sm",
+    md: "h-10 w-10 text-base",
+    lg: "h-11 w-11 text-lg",
   };
 
   const variants = {
-    primary:
-      "bg-primary dark:bg-rose-600 hover:bg-rose-600 dark:hover:bg-rose-500 hover:shadow-rose-200 text-white shadow-medium",
+    primary: "button-primary",
     secondary: "bg-purple-600 hover:bg-purple-700 text-white",
-    outline:
-      "border-2 border-primary text-primary bg-rose-50 dark:bg-slate-900 hover:bg-rose-100 dark:hover:bg-slate-800",
-    icon: "text-slate-600 dark:text-slate-300 hover:text-rose-600 hover:scale-105",
+    outline: "button-outline",
+    icon: "text-slate-600 hover:bg-rose-50 hover:text-primary dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-primary",
   };
 
   const currentSize = variant === "icon" ? iconSizes[size] : normalSizes[size];

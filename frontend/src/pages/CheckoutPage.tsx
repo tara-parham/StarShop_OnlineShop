@@ -77,7 +77,7 @@ function CheckoutForm({ user }: { user: User }) {
         </p>
         <Link
           to="/products"
-          className="inline-block bg-primary text-white px-6 py-2 rounded-lg transition hover:bg-primaryHover"
+          className="action-link"
         >
           Browse Products
         </Link>
@@ -103,7 +103,7 @@ function CheckoutForm({ user }: { user: User }) {
         </p>
         <Link to="/dashboard?section=orders" className="block mb-6 text-primary underline">View your orders</Link>
         <Link
-          className="inline-block bg-primary text-white px-6 py-2.5 rounded-lg transition hover:bg-primaryHover"
+          className="action-link"
           to="/products"
         >
           Continue Shopping
@@ -113,105 +113,110 @@ function CheckoutForm({ user }: { user: User }) {
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-8">
-      <h1 className="text-3xl font-bold text-rose-950 dark:text-rose-100 mb-8">
+    <div className="store-container py-8 sm:py-12">
+      <h1 className="page-heading mb-8">
         Checkout
       </h1>
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] items-start gap-6 lg:gap-8">
         <form
           onSubmit={(event) => void handleSubmit(event)}
-          className="bg-rose-50 dark:bg-slate-900 rounded-xl p-6 border-2 shadow-sm space-y-4 border-rose-950 dark:border-slate-700"
+          className="surface space-y-5"
         >
-          <h2 className="text-lg font-semibold mb-8 text-gray-800 dark:text-slate-100">
+          <h2 className="section-heading mb-6">
             Shipping Information
           </h2>
           <div>
-            <label className="block font-medium text-sm text-gray-700 dark:text-slate-200 my-1">
+            <label htmlFor="shipping-name" className="field-label">
               Full Name
             </label>
             <input
               required
               type="text"
               name="fullname"
+              id="shipping-name"
               value={formData.fullname}
               onChange={handleChange}
-              className="w-full border border-gray-400 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
+              className="field-input"
             />
           </div>
 
           <div>
-            <label className="block font-medium text-sm text-gray-700 dark:text-slate-200 my-1">
+            <label htmlFor="shipping-email" className="field-label">
               Email
             </label>
             <input
               required
               type="email"
               name="email"
+              id="shipping-email"
               value={formData.email}
               onChange={handleChange}
-              className="w-full border border-gray-400 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
+              className="field-input"
             />
           </div>
 
           <div>
-            <label className="block font-medium text-sm text-gray-700 dark:text-slate-200 my-1">
+            <label htmlFor="shipping-address" className="field-label">
               Address
             </label>
             <input
               required
               type="text"
               name="address"
+              id="shipping-address"
               value={formData.address}
               onChange={handleChange}
-              className="w-full border border-gray-400 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
+              className="field-input"
             />
           </div>
 
           <div>
-            <label className="block font-medium text-sm text-gray-700 dark:text-slate-200 my-1">
+            <label htmlFor="shipping-city" className="field-label">
               City
             </label>
             <input
               required
               type="text"
               name="city"
+              id="shipping-city"
               value={formData.city}
               onChange={handleChange}
-              className="w-full border border-gray-400 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
+              className="field-input"
             />
           </div>
 
           <div>
-            <label className="block font-medium text-sm text-gray-700 dark:text-slate-200 my-1">
+            <label htmlFor="shipping-zipcode" className="field-label">
               Zipcode
             </label>
             <input
               required
               type="text"
               name="zipcode"
+              id="shipping-zipcode"
               value={formData.zipcode}
               onChange={handleChange}
-              className="w-full border border-gray-400 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
+              className="field-input"
             />
           </div>
 
           {error && <p role="alert" className="text-red-600 dark:text-red-400">{error}</p>}
-          <Button type="submit" disabled={submitting} className="w-full mt-6 py-3 rounded-lg">
+          <Button type="submit" disabled={submitting} size="lg" className="w-full mt-2">
             {submitting ? "Placing order…" : `Place order ${formatPrice(totalPrice)}`}
           </Button>
         </form>
 
-        <div className="bg-gray-100 dark:bg-slate-800 p-6 rounded-xl border-2 border-gray-600 h-fit space-y-4">
-          <h2 className="text-xl font-semibold text-gray-950 dark:text-slate-100">
+        <div className="surface space-y-5 lg:sticky lg:top-28">
+          <h2 className="section-heading">
             Order Summary
           </h2>
-          <div className="divide-y divide-gray-400 max-h-80 overflow-y-auto pr-2">
+          <div className="divide-y divide-gray-100 dark:divide-slate-800 max-h-80 overflow-y-auto pr-2">
             {cart.map((item) => (
               <div
                 key={item.id}
-                className="py-3 flex justify-between items-center text-sm"
+                className="py-4 flex justify-between items-center gap-4 text-sm"
               >
-                <div>
+                <div className="min-w-0 [overflow-wrap:anywhere]">
                   <p className="font-medium text-gray-800 dark:text-slate-100">
                     {item.name}
                   </p>
@@ -219,15 +224,15 @@ function CheckoutForm({ user }: { user: User }) {
                     Qty: {item.quantity} × {formatPrice(item.price)}
                   </p>
                 </div>
-                <span className="font-semibold text-gray-700 dark:text-slate-200">
+                <span className="shrink-0 font-semibold tabular-nums text-gray-700 dark:text-slate-200">
                   {formatPrice(item.quantity * item.price)}
                 </span>
               </div>
             ))}
           </div>
-          <div className="border-t-2 pt-4 border-primary flex justify-between text-base font-bold text-gray-900 dark:text-slate-100">
+          <div className="border-t border-gray-200 dark:border-slate-700 pt-5 flex justify-between items-center text-base font-semibold text-gray-900 dark:text-slate-100">
             <span>Total:</span>
-            <span>{formatPrice(totalPrice)}</span>
+            <span className="price text-2xl">{formatPrice(totalPrice)}</span>
           </div>
         </div>
       </div>

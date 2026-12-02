@@ -3,10 +3,10 @@ import { useShop } from "../../context/ShopContext";
 export function Footer() {
   const { settings } = useShop();
   return (
-    <footer className="bg-gray-900 text-gray-300 mt-16 border-t border-gray-800">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-          <div className="space-y-3">
+    <footer className="bg-gray-900 text-gray-300 mt-8 sm:mt-12 border-t border-gray-800">
+      <div className="store-container py-10 sm:py-12">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-8 lg:gap-12">
+          <div className="col-span-2 sm:col-span-1 space-y-3">
             <h3 className="text-lg font-bold text-white tracking-wider">
               {settings?.storeName || "StarShop"} ✨
             </h3>
@@ -80,7 +80,7 @@ export function Footer() {
             <p className="text-sm text-gray-400">
               We’re here to help with your beauty routine.
             </p>
-            <p className="text-sm text-gray-400 mt-1">
+            <p className="text-sm text-gray-400 mt-2 break-words">
               {settings?.contactEmail && (
                 <a href={`mailto:${settings.contactEmail}`}>
                   {settings.contactEmail}

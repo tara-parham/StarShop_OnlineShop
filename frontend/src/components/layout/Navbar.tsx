@@ -55,37 +55,38 @@ export function Navbar() {
   }
   return (
     <header className="sticky top-0 z-50 bg-white/80 dark:bg-slate-900/90 backdrop-blur-md border-b border-rose-100 dark:border-slate-800">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20">
-          <div className="flex items-center gap-2">
+      <div className="store-container max-sm:px-3">
+        <div className="flex items-center justify-between gap-2 h-18 lg:h-20">
+          <div className="flex shrink-0 items-center">
             <Link
               to="/"
               aria-label={settings?.storeName || "StarShop"}
-              className="flex items-center gap-2"
+              className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl sm:h-16 sm:w-16"
             >
               <img
                 src={logoImg}
                 alt=""
-                className="h-19 w-auto object-contain p-1 transition-transform duration-300 hover:scale-110"
+                className="h-24 w-24 max-w-none shrink-0 object-contain sm:h-32 sm:w-32"
               />
             </Link>
           </div>
 
-          <nav className="hidden md:flex items-center gap-6">
+          <nav className="hidden lg:flex items-center gap-6 xl:gap-8">
             {catogories.map((cat) => (
               <Link
                 to={`/products?Category=${cat}`}
                 key={cat}
-                className="text-sm font-medium text-gray-600 dark:text-slate-300 hover:text-primary transition-colors"
+                className="py-3 text-sm font-medium text-gray-600 dark:text-slate-300 hover:text-primary transition-colors"
               >
                 {cat}
               </Link>
             ))}
           </nav>
 
-          <div className="flex items-center gap-1 sm:gap-3">
+          <div className="flex min-w-0 items-center gap-0.5 sm:gap-2">
             <Button
               variant="icon"
+              size="sm"
               onClick={toggleTheme}
               aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
             >
@@ -93,17 +94,18 @@ export function Navbar() {
             </Button>
             <Link
               to="/cart"
-              className="relative p-2 text-gray-600 dark:text-slate-300 hover:text-primary transition-colors cursor-pointer"
+              aria-label={`Shopping cart, ${totalCount} items`}
+              className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-gray-600 dark:text-slate-300 hover:bg-rose-50 dark:hover:bg-slate-800 hover:text-primary transition-colors cursor-pointer"
             >
               <ShoppingBag size={20} />
-              <span className="absolute top-1 right-1 bg-primary text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold">
+              <span className="absolute top-0 right-0 bg-primary dark:bg-rose-600 text-white text-[10px] min-w-4 h-4 px-1 rounded-full flex items-center justify-center font-bold tabular-nums">
                 {totalCount}
               </span>
             </Link>
-            <div className="relative">
+            <div className="sm:relative">
               <Button
                 variant="icon"
-                size="lg"
+                size="sm"
                 onClick={() => setShowSearch(!showSearch)}
                 aria-label="Search"
               >
@@ -113,7 +115,7 @@ export function Navbar() {
               {showSearch && (
                 <form
                   onSubmit={handleSearchSubmit}
-                  className="absolute right-0 top-12 z-50 bg-white dark:bg-slate-900 shadow-xl rounded-xl p-2 border border-rose-100 dark:border-slate-800 flex items-center gap-2 w-72"
+                  className="absolute left-4 right-4 top-full mt-2 sm:left-auto sm:right-0 sm:top-12 sm:mt-0 z-50 bg-white dark:bg-slate-900 shadow-lg rounded-2xl p-3 border border-gray-200 dark:border-slate-800 flex items-center gap-2 sm:w-80 max-w-[calc(100vw-2rem)]"
                 >
                   <input
                     type="text"
@@ -121,7 +123,7 @@ export function Navbar() {
                     value={searchQuery}
                     autoFocus
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full px-3 py-1.5 text-sm bg-rose-50/80 dark:bg-slate-800 rounded-lg focus:outline-none focus:ring-1 focus:ring-primary"
+                    className="field-input"
                   />
                   <Button>Go</Button>
                 </form>
@@ -148,13 +150,13 @@ export function Navbar() {
                   onClick={() => setAccountOpen(!accountOpen)}
                   aria-expanded={accountOpen}
                   aria-controls="account-dropdown"
-                  className="flex items-center gap-1 rounded-lg px-2 py-2 text-xs sm:text-sm text-primary font-medium cursor-pointer hover:bg-rose-50 dark:hover:bg-slate-800"
+                  className="flex min-h-10 items-center gap-1 rounded-xl px-1.5 sm:px-3 py-2 text-xs sm:text-sm text-primary font-semibold cursor-pointer hover:bg-rose-50 dark:hover:bg-slate-800"
                 >
-                  <span className="max-w-24 sm:max-w-40 truncate">Hello, {user.name}</span>
+                  <span className="max-w-16 min-[380px]:max-w-28 sm:max-w-40 truncate">Hello, {user.name}</span>
                   <ChevronDown size={16} aria-hidden="true" />
                 </button>
                 {accountOpen && (
-                  <div id="account-dropdown" className="absolute right-0 top-full mt-2 w-56 rounded-xl border border-rose-100 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+                  <div id="account-dropdown" className="absolute right-0 top-full mt-3 w-56 rounded-2xl border border-gray-200 bg-white p-2 shadow-lg dark:border-slate-700 dark:bg-slate-900">
                     <nav aria-label="Account" className="space-y-1">
                       {accountSections.map((section) => (
                         <Link key={section.id} to={accountSectionPath(section.id)} onClick={() => setAccountOpen(false)} className="block rounded-lg px-3 py-2 text-sm hover:bg-rose-50 dark:hover:bg-slate-800">
@@ -173,7 +175,7 @@ export function Navbar() {
             ) : (
               <Link
                 to="/login"
-                className="inline-flex items-center justify-center px-4 py-2 text-sm font-medium text-white bg-primary dark:bg-rose-600 hover:bg-primaryHover transition-colors rounded-xl shadow-sm cursor-pointer"
+                className="action-link px-3 sm:px-5"
               >
                 Sign in
               </Link>
@@ -182,7 +184,8 @@ export function Navbar() {
             <Button
               variant="icon"
               onClick={() => setIsOpen(!isOpen)}
-              className="md:hidden p-2"
+              size="sm"
+              className="lg:hidden"
               aria-label="Toggle menu"
               aria-expanded={isOpen}
             >
@@ -193,13 +196,13 @@ export function Navbar() {
       </div>
 
       {isOpen && (
-        <div className="md:hidden border-t border-rose-100 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 pt-2 pb-4 space-y-2">
+        <div className="lg:hidden border-t border-rose-100 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 pt-3 pb-4 grid grid-cols-2 gap-2">
           {catogories.map((cat) => (
             <Link
               to={`/products?Category=${encodeURIComponent(cat)}`}
               onClick={() => setIsOpen(!isOpen)}
               key={cat}
-              className="block py-2 text-sm font-medium text-gray-700 dark:text-slate-200 hover:text-primary"
+              className="block rounded-xl px-3 py-3 text-sm font-medium text-gray-700 dark:text-slate-200 hover:bg-rose-50 dark:hover:bg-slate-800 hover:text-primary"
             >
               {cat}
             </Link>

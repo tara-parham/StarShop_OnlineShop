@@ -18,19 +18,19 @@ export function ProductsFilter({
   onPriceChange,
 }: FilterProps) {
   return (
-    <aside className="w-full md:w-64 bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-md border border-gray-100 dark:border-slate-800 space-y-6">
-      <h3 className="font-bold text-gray-800 dark:text-slate-100 text-lg border-b pb-3">
+    <aside className="surface w-full lg:sticky lg:top-28 lg:w-60 lg:shrink-0 space-y-5">
+      <h3 className="font-semibold text-gray-800 dark:text-slate-100 text-lg border-b border-gray-100 dark:border-slate-800 pb-3">
         Filters 🛍️
       </h3>
       <div>
         <label className="block text-sm font-semibold text-gray-700 dark:text-slate-200 mb-2">
           Category
         </label>
-        <div className="space-y-2">
+        <div className="flex flex-wrap gap-2 lg:flex-col lg:gap-1">
           {["All", ...categories].map((cat) => (
             <label
               key={cat}
-              className="flex items-center gap-2 cursor-pointer text-sm text-gray-600 dark:text-slate-300 hover:text-black dark:hover:text-white"
+              className="flex min-h-10 items-center gap-2 rounded-lg px-2 py-2 cursor-pointer text-sm text-gray-600 dark:text-slate-300 hover:bg-rose-50 hover:text-primary dark:hover:bg-slate-800 has-checked:bg-rose-50 has-checked:text-primary dark:has-checked:bg-slate-800"
             >
               <input
                 type="radio"

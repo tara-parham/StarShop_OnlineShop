@@ -18,7 +18,7 @@ export function FavoriteButton({ product, className = "" }: FavoriteButtonProps)
       aria-pressed={saved}
       disabled={loading || isPending(product.id)}
       onClick={() => void toggleFavorite(product)}
-      className={`flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-sm transition-colors hover:bg-rose-50 disabled:cursor-wait disabled:opacity-60 dark:bg-slate-900 dark:hover:bg-slate-800 cursor-pointer ${saved ? "text-rose-600 dark:text-rose-400" : "text-slate-600 dark:text-slate-200"} ${className}`}
+      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-gray-200 bg-white shadow-sm transition-colors hover:border-rose-200 hover:bg-rose-50 disabled:cursor-wait disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800 cursor-pointer ${saved ? "text-rose-600 dark:text-rose-400" : "text-slate-600 dark:text-slate-200"} ${className}`}
     >
       <Heart size={22} fill={saved ? "currentColor" : "none"} aria-hidden="true" />
     </button>
