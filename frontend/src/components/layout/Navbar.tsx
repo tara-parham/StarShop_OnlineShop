@@ -1,13 +1,14 @@
 import { useTheme } from "../../context/ThemeContext";
 import { useShop } from "../../context/ShopContext";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Category } from "../../types/product";
-import { ShoppingBag, Search, Menu, X, Sun, Moon } from "lucide-react";
+import { ShoppingBag, Search, Menu, X, Sun, Moon, ChevronDown } from "lucide-react";
 import { Button } from "../ui/Button";
 import logoImg from "../../assets/images/logo.png";
 import { useCart } from "../../context/CartContext";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import { accountSections, accountSectionPath } from "../../lib/accountNavigation";
 
 const catogories: Category[] = [
   "Cosmetics",
@@ -20,11 +21,29 @@ export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const accountRef = useRef<HTMLDivElement>(null);
+  const accountButtonRef = useRef<HTMLButtonElement>(null);
   const { totalCount } = useCart();
-  const { user } = useAuth();
+  const { user, logout, error: authError } = useAuth();
   const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
   const { settings } = useShop();
+
+  useEffect(() => {
+    function handlePointerDown(event: PointerEvent) {
+      if (!accountRef.current?.contains(event.target as Node)) setAccountOpen(false);
+    }
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => document.removeEventListener("pointerdown", handlePointerDown);
+  }, []);
+
+  async function handleLogout() {
+    setLoggingOut(true);
+    await logout();
+    setLoggingOut(false);
+  }
 
   function handleSearchSubmit(e: React.SubmitEvent) {
     e.preventDefault();
@@ -110,12 +129,47 @@ export function Navbar() {
             </div>
 
             {user ? (
-              <Link
-                className="text-xs text-primary font-medium"
-                to={user.role === "admin" ? "/admin" : "/dashboard"}
+              <div
+                ref={accountRef}
+                className="relative min-w-0"
+                onBlur={(event) => {
+                  if (!event.currentTarget.contains(event.relatedTarget)) setAccountOpen(false);
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === "Escape") {
+                    setAccountOpen(false);
+                    accountButtonRef.current?.focus();
+                  }
+                }}
               >
-                {user.role === "admin" ? "Admin" : "Account"}
-              </Link>
+                <button
+                  ref={accountButtonRef}
+                  type="button"
+                  onClick={() => setAccountOpen(!accountOpen)}
+                  aria-expanded={accountOpen}
+                  aria-controls="account-dropdown"
+                  className="flex items-center gap-1 rounded-lg px-2 py-2 text-xs sm:text-sm text-primary font-medium cursor-pointer hover:bg-rose-50 dark:hover:bg-slate-800"
+                >
+                  <span className="max-w-24 sm:max-w-40 truncate">Hello, {user.name}</span>
+                  <ChevronDown size={16} aria-hidden="true" />
+                </button>
+                {accountOpen && (
+                  <div id="account-dropdown" className="absolute right-0 top-full mt-2 w-56 rounded-xl border border-rose-100 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+                    <nav aria-label="Account" className="space-y-1">
+                      {accountSections.map((section) => (
+                        <Link key={section.id} to={accountSectionPath(section.id)} onClick={() => setAccountOpen(false)} className="block rounded-lg px-3 py-2 text-sm hover:bg-rose-50 dark:hover:bg-slate-800">
+                          {section.label}
+                        </Link>
+                      ))}
+                      {user.role === "admin" && <Link to="/admin" onClick={() => setAccountOpen(false)} className="block rounded-lg px-3 py-2 text-sm hover:bg-rose-50 dark:hover:bg-slate-800">Manage store</Link>}
+                      <button type="button" onClick={() => void handleLogout()} disabled={loggingOut} className="w-full rounded-lg px-3 py-2 text-left text-sm text-primary hover:bg-rose-50 disabled:opacity-60 dark:hover:bg-slate-800 cursor-pointer">
+                        {loggingOut ? "Signing out…" : "Logout"}
+                      </button>
+                    </nav>
+                    {authError && <p role="alert" className="p-3 text-sm text-red-600 dark:text-red-400">{authError}</p>}
+                  </div>
+                )}
+              </div>
             ) : (
               <Link
                 to="/login"

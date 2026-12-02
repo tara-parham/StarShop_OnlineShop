@@ -21,7 +21,27 @@ export interface User {
   id: string;
   email: string;
   name: string;
+  address: string;
+  city: string;
+  zipcode: string;
   role: "customer" | "admin";
+}
+export type UserInfo = Pick<User, "name" | "email" | "address" | "city" | "zipcode">;
+export interface OrderItem {
+  productId: string;
+  name: string;
+  image: string;
+  price: number;
+  quantity: number;
+}
+export interface Order {
+  id: string;
+  userId: string;
+  createdAt: string;
+  status: "placed";
+  shipping: UserInfo;
+  items: OrderItem[];
+  total: number;
 }
 export interface Account extends User {
   passwordHash: string;
@@ -38,6 +58,9 @@ export interface ShopRepository {
   saveSettings(settings: Settings): void;
   account(email: string): Account | undefined;
   saveAccount(account: Account): void;
+  updateUser(userId: string, info: UserInfo): void;
+  orders(userId: string): Order[];
+  saveOrder(order: Order): void;
   saveSession(tokenHash: string, userId: string, expires: number): void;
   session(tokenHash: string): User | undefined;
   deleteSession(tokenHash: string): void;

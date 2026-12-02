@@ -5,7 +5,7 @@ import {
   timingSafeEqual,
   createHash,
 } from "node:crypto";
-import type { ShopRepository, User } from "../domain/models.js";
+import type { ShopRepository, User, UserInfo } from "../domain/models.js";
 import { AppError } from "./shop-service.js";
 export function hashPassword(password: string) {
   const salt = randomBytes(16).toString("hex");
@@ -23,7 +23,7 @@ export class AuthService {
   ) {
     if (this.repository.account(email))
       throw new AppError(409, "An account already exists for this email.");
-    const user = { id: randomUUID(), email, name, role };
+    const user = { id: randomUUID(), email, name, role, address: "", city: "", zipcode: "" };
     this.repository.saveAccount({
       ...user,
       passwordHash: hashPassword(password),
@@ -42,8 +42,15 @@ export class AuthService {
     );
     if (!account || !valid)
       throw new AppError(401, "Incorrect email or password.");
-    const { id, name, role } = account;
-    return { id, email, name, role };
+    const { id, name, role, address, city, zipcode } = account;
+    return { id, email, name, role, address, city, zipcode };
+  }
+  updateUser(user: User, info: UserInfo) {
+    const existing = this.repository.account(info.email);
+    if (existing && existing.id !== user.id)
+      throw new AppError(409, "An account already exists for this email.");
+    this.repository.updateUser(user.id, info);
+    return { ...user, ...info };
   }
   createSession(user: User) {
     const token = randomBytes(32).toString("hex");

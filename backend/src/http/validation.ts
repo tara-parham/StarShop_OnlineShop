@@ -8,6 +8,23 @@ export const credentialsSchema = z.object({
   password: z.string().min(8).max(128),
 });
 export const registrationSchema = credentialsSchema.extend({ name: text(100) });
+export const userInfoSchema = z.object({
+  name: text(100),
+  email: credentialsSchema.shape.email,
+  address: z.string().trim().max(300),
+  city: z.string().trim().max(100),
+  zipcode: z.string().trim().max(20),
+});
+export const orderSchema = z.object({
+  shipping: userInfoSchema.extend({ address: text(300), city: text(100), zipcode: text(20) }),
+  items: z.array(z.object({
+    productId: text(100),
+    quantity: z.number().int().min(1).max(99),
+  })).min(1).max(100).refine(
+    (items) => new Set(items.map((item) => item.productId)).size === items.length,
+    "Each product must appear only once.",
+  ),
+});
 export const productSchema = z.object({
   name: text(160),
   brand: text(100),

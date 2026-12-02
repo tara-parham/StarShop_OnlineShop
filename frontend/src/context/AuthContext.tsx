@@ -7,18 +7,14 @@ import {
   type ReactNode,
 } from "react";
 import { api } from "../lib/api";
-interface User {
-  id: string;
-  email: string;
-  name: string;
-  role: "admin" | "customer";
-}
+import type { User, UserInfo } from "../types/account";
 interface AuthContextType {
   user: User | null;
   loading: boolean;
   error: string;
   login: (email: string, password: string, name?: string) => Promise<User>;
   logout: () => Promise<void>;
+  updateUser: (info: UserInfo) => Promise<void>;
 }
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -51,8 +47,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setError("Unable to sign out. Please try again.");
     }
   }
+  async function updateUser(info: UserInfo) {
+    const data = await api<{ user: User }>("/profile", {
+      method: "PUT", body: JSON.stringify(info),
+    });
+    setUser(data.user);
+    setError("");
+  }
   return (
-    <AuthContext.Provider value={{ user, loading, error, login, logout }}>
+    <AuthContext.Provider value={{ user, loading, error, login, logout, updateUser }}>
       {children}
     </AuthContext.Provider>
   );

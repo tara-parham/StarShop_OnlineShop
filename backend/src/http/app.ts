@@ -12,11 +12,14 @@ import { ZodError } from "zod";
 import type { ShopRepository, User } from "../domain/models.js";
 import { ShopService, AppError } from "../application/shop-service.js";
 import { AuthService } from "../application/auth-service.js";
+import { OrderService } from "../application/order-service.js";
 import {
   credentialsSchema,
   registrationSchema,
   productSchema,
   settingsSchema,
+  userInfoSchema,
+  orderSchema,
 } from "./validation.js";
 
 interface Options {
@@ -49,6 +52,7 @@ export function createApp(repository: ShopRepository, options: Options) {
   const app = express();
   const shop = new ShopService(repository);
   const auth = new AuthService(repository);
+  const orders = new OrderService(repository);
   mkdirSync(options.uploadDir, { recursive: true });
   app.disable("x-powered-by");
   app.use((_req, res, next) => {
@@ -107,7 +111,7 @@ export function createApp(repository: ShopRepository, options: Options) {
     res.json(shop.product(String(req.params.id))),
   );
   app.get("/api/settings", (_req, res) => res.json(shop.settings()));
-  app.use("/api/favorites", (req, res, next) => {
+  app.use(["/api/favorites", "/api/profile", "/api/orders"], (req, res, next) => {
     const user = auth.user(sessionToken(req));
     if (!user) {
       res.status(401).json({ message: "Please sign in." });
@@ -115,6 +119,16 @@ export function createApp(repository: ShopRepository, options: Options) {
     }
     res.locals.user = user;
     next();
+  });
+  app.put("/api/profile", (req, res) => {
+    res.json({ user: auth.updateUser(res.locals.user, userInfoSchema.parse(req.body)) });
+  });
+  app.get("/api/orders", (_req, res) => {
+    res.json(repository.orders(res.locals.user.id));
+  });
+  app.post("/api/orders", (req, res) => {
+    const input = orderSchema.parse(req.body);
+    res.status(201).json(orders.place(res.locals.user.id, input.shipping, input.items));
   });
   app.get("/api/favorites", (_req, res) => {
     res.json(shop.favorites(res.locals.user.id));

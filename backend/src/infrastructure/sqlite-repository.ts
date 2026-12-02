@@ -7,6 +7,8 @@ import type {
   Settings,
   ShopRepository,
   User,
+  UserInfo,
+  Order,
 } from "../domain/models.js";
 import { defaultSettings, seedProducts } from "./seed.js";
 export class SqliteRepository implements ShopRepository {
@@ -30,6 +32,22 @@ export class SqliteRepository implements ShopRepository {
         productId TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
         PRIMARY KEY (userId, productId));
     `);
+    if (!this.db.prepare("SELECT version FROM migrations WHERE version = 2").get()) {
+      this.db.transaction(() => {
+        this.db.exec(`
+          ALTER TABLE users ADD COLUMN address TEXT NOT NULL DEFAULT '';
+          ALTER TABLE users ADD COLUMN city TEXT NOT NULL DEFAULT '';
+          ALTER TABLE users ADD COLUMN zipcode TEXT NOT NULL DEFAULT '';
+          CREATE TABLE orders (
+            id TEXT PRIMARY KEY,
+            userId TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            createdAt TEXT NOT NULL,
+            value TEXT NOT NULL);
+          CREATE INDEX orders_user_created ON orders(userId, createdAt DESC);
+          INSERT INTO migrations VALUES (2);
+        `);
+      })();
+    }
     if (
       !this.db.prepare("SELECT version FROM migrations WHERE version = 1").get()
     ) {
@@ -103,9 +121,24 @@ export class SqliteRepository implements ShopRepository {
   saveAccount(a: Account) {
     this.db
       .prepare(
-        "INSERT INTO users VALUES (@id,@email,@name,@role,@passwordHash)",
+        "INSERT INTO users (id,email,name,role,passwordHash,address,city,zipcode) VALUES (@id,@email,@name,@role,@passwordHash,@address,@city,@zipcode)",
       )
       .run(a);
+  }
+  updateUser(userId: string, info: UserInfo) {
+    this.db.prepare(
+      "UPDATE users SET name=@name, email=@email, address=@address, city=@city, zipcode=@zipcode WHERE id=@id",
+    ).run({ ...info, id: userId });
+  }
+  orders(userId: string): Order[] {
+    const rows = this.db.prepare(
+      "SELECT value FROM orders WHERE userId = ? ORDER BY createdAt DESC, rowid DESC",
+    ).all(userId) as { value: string }[];
+    return rows.map((row) => JSON.parse(row.value) as Order);
+  }
+  saveOrder(order: Order) {
+    this.db.prepare("INSERT INTO orders (id,userId,createdAt,value) VALUES (?,?,?,?)")
+      .run(order.id, order.userId, order.createdAt, JSON.stringify(order));
   }
   saveSession(tokenHash: string, userId: string, expires: number) {
     this.db.prepare("DELETE FROM sessions WHERE expires <= ?").run(Date.now());
@@ -116,7 +149,7 @@ export class SqliteRepository implements ShopRepository {
   session(hash: string) {
     return this.db
       .prepare(
-        "SELECT u.id,u.email,u.name,u.role FROM users u JOIN sessions s ON u.id=s.userId WHERE s.tokenHash=? AND s.expires > ?",
+        "SELECT u.id,u.email,u.name,u.role,u.address,u.city,u.zipcode FROM users u JOIN sessions s ON u.id=s.userId WHERE s.tokenHash=? AND s.expires > ?",
       )
       .get(hash, Date.now()) as User | undefined;
   }

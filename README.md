@@ -37,7 +37,7 @@ unset ADMIN_EMAIL ADMIN_PASSWORD
 
 These commands use Bash. Alternatively set `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and optional `ADMIN_NAME` in your shell or `backend/.env`, then run `npm --prefix backend run admin:create`. Keep credentials out of version control and remove them from `.env` after creating the account. The admin command never replaces an existing account.
 
-Sign in at `/login` with that account and open `/admin` (also available through the navbar's Admin link). Public sign-ups always create customer accounts.
+Sign in at `/login` with that account and open `/admin` (also available through the account menu's Manage store link). Public sign-ups always create customer accounts.
 
 The admin can:
 
@@ -47,7 +47,11 @@ The admin can:
 
 The storefront reads its catalog and settings from the API. Catalog requests are cached and refreshed after admin changes and when the browser regains focus. Dark mode follows the operating system until a visitor chooses a theme using the navbar toggle; the choice is saved locally.
 
-Each product card has a heart that toggles Favorites. Guest selections are saved in browser storage and added to the account on sign-in or registration. Account favorites are stored in SQLite, remain private to each user, and appear below Profile on the account page. Click a filled heart to remove a saved product. Deleted catalog products are automatically removed from favorites.
+Each product card has a heart that toggles Favorites. Guest selections are saved in browser storage and added to the account on sign-in or registration. Account favorites are stored in SQLite, remain private to each user, and appear in the dashboard's Favorites section. Click a filled heart to remove a saved product. Deleted catalog products are automatically removed from favorites.
+
+The dashboard sidebar and navbar account dropdown link to the same User Info, Orders, and Favorites sections, and both include Logout. The navbar greets the signed-in user by their saved name. User Info saves name, email, address, city, and zipcode to SQLite; changing the name immediately updates the greeting, and changing the email updates the sign-in email. Existing databases are migrated automatically on API startup.
+
+Checkout requires sign-in, prefills saved user information, and stores orders in SQLite. Orders are private to the account that placed them and list the purchase date, shipping details, products, quantities, and total. The server validates stock availability and calculates totals from current catalog prices. Product and shipping details are preserved with the order even if the catalog or profile changes later.
 
 ## Configuration and storage
 
@@ -92,9 +96,10 @@ npm run test:backend
 
 The backend integration test uses a temporary SQLite database and HTTP server. It covers seeding, login and session revocation, customer/admin permissions, product validation and CRUD, settings, invalid and valid uploads, persistence, and an empty catalog remaining empty after restart.
 Favorites tests also cover authenticated access, account isolation, duplicate saves, removal, persistence, current product details, and cleanup when products are deleted.
+Account tests cover profile validation and persistence, unique emails, unchanged privileges and passwords, private order history, server-calculated totals, stock validation, and preserved order details.
 
 ## Deployment and remaining work
 
 Build the frontend and backend separately. Serve `dist/` with a static web server, including SPA history fallback to `index.html`. Reverse-proxy `/api` and `/uploads` on that same origin to the API, which listens on `127.0.0.1:3001`. Run `npm --prefix backend start`, enable HTTPS, and set `COOKIE_SECURE=true`. The frontend image directory is part of the Vite build. `vite preview` alone does not run the API or provide the development proxy.
 
-Checkout is still a local demonstration: it does not persist orders, take payment, or reserve inventory. Suggested next work is an order service with server-calculated totals, inventory quantities, payment integration, and admin order management. Password reset, email verification, image cleanup, and audit history are also useful before a public launch.
+Checkout persists orders but does not take payment or reserve inventory. Suggested next work is inventory quantities, payment integration, and admin order management. Password reset, email verification, image cleanup, and audit history are also useful before a public launch.

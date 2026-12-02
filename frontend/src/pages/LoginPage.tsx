@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button } from "../components/ui/Button";
 import { useAuth } from "../context/AuthContext";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 export function LoginPage() {
   const [isLogin, setIsLogin] = useState(true);
@@ -10,6 +10,7 @@ export function LoginPage() {
   const [name, setName] = useState("");
   const { login } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -20,7 +21,7 @@ export function LoginPage() {
     setError("");
     try {
       const user = await login(email, password, isLogin ? undefined : name);
-      navigate(user.role === "admin" ? "/admin" : "/dashboard");
+      navigate(searchParams.get("redirect") === "checkout" ? "/checkout" : user.role === "admin" ? "/admin" : "/dashboard");
     } catch (e) {
       setError((e as Error).message);
     } finally {
