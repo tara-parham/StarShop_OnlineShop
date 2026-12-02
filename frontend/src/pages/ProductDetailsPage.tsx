@@ -52,12 +52,20 @@ export function ProductDetailsPage() {
 
         <div className="flex flex-col justify-between">
           <div>
-            <span className="inline-block text-primary bg-primary/10 text-sm font-semibold px-3 py-1 rounded-full mb-3">
-              {product.category}
-            </span>
-            <h1 className="font-bold text-2xl md:text-3xl text-gray-900 dark:text-slate-100 mb-4">
-              {product.name}
-            </h1>
+            <div className="flex items-center justify-between gap-4 mb-4">
+              <div className="min-w-0">
+                <span className="inline-block text-primary bg-primary/10 text-sm font-semibold px-3 py-1 rounded-full mb-3">
+                  {product.category}
+                </span>
+                <h1 className="font-bold text-2xl md:text-3xl text-gray-900 dark:text-slate-100">
+                  {product.name}
+                </h1>
+              </div>
+              <FavoriteButton
+                product={product}
+                className="shrink-0 border border-gray-200 dark:border-slate-700"
+              />
+            </div>
 
             <div className="flex items-center gap-2 mb-6">
               <span className="text-yellow-400">★</span>
@@ -94,10 +102,6 @@ export function ProductDetailsPage() {
               >
                 Add to Cart 🛒
               </Button>
-              <FavoriteButton
-                product={product}
-                className="shrink-0 self-center border border-gray-200 dark:border-slate-700"
-              />
             </div>
           </div>
         </div>
