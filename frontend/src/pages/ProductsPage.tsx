@@ -12,10 +12,12 @@ export function ProductsPage() {
   const [priceFilter, setMaxPrice] = useState<number | null>(null);
   const priceLimit = Math.max(100, ...products.map((p) => Math.ceil(p.price)));
   const maxPrice = Math.min(priceFilter ?? priceLimit, priceLimit);
-  type Sort = "default" | "price-asc" | "price-desc";
+  type Sort = "default-order" | "price-asc" | "price-desc";
   const rawSort = searchParams.get("sort");
   const sortBy: Sort =
-    rawSort === "price-asc" || rawSort === "price-desc" ? rawSort : "default";
+    rawSort === "price-asc" || rawSort === "price-desc"
+      ? rawSort
+      : "default-order";
   function setFilter(key: string, value: string) {
     setSearchParams((previous) => {
       const next = new URLSearchParams(previous);
@@ -51,7 +53,9 @@ export function ProductsPage() {
       <div className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <h1 className="page-heading">Our collection</h1>
         <div className="w-full sm:max-w-sm">
-          <label htmlFor="product-search" className="field-label">Search products</label>
+          <label htmlFor="product-search" className="field-label">
+            Search products
+          </label>
           <input
             id="product-search"
             type="text"
@@ -83,7 +87,7 @@ export function ProductsPage() {
               onChange={(e) => setFilter("sort", e.target.value)}
               className="field-input w-auto text-sm"
             >
-              <option value="default">Default</option>
+              <option value="default-order">Default Order</option>
               <option value="price-asc">Price: Low to High</option>
               <option value="price-desc">Price High to Low</option>
             </select>
