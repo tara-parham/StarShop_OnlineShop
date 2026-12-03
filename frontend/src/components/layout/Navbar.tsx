@@ -26,7 +26,7 @@ export function Navbar() {
   const accountRef = useRef<HTMLDivElement>(null);
   const accountButtonRef = useRef<HTMLButtonElement>(null);
   const { totalCount } = useCart();
-  const { user, logout, error: authError } = useAuth();
+  const { user, loading: authLoading, logout, error: authError } = useAuth();
   const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
   const { settings } = useShop();
@@ -130,56 +130,62 @@ export function Navbar() {
               )}
             </div>
 
-            {user ? (
-              <div
-                ref={accountRef}
-                className="relative min-w-0"
-                onBlur={(event) => {
-                  if (!event.currentTarget.contains(event.relatedTarget)) setAccountOpen(false);
-                }}
-                onKeyDown={(event) => {
-                  if (event.key === "Escape") {
-                    setAccountOpen(false);
-                    accountButtonRef.current?.focus();
-                  }
-                }}
-              >
-                <button
-                  ref={accountButtonRef}
-                  type="button"
-                  onClick={() => setAccountOpen(!accountOpen)}
-                  aria-expanded={accountOpen}
-                  aria-controls="account-dropdown"
-                  className="flex min-h-10 items-center gap-1 rounded-xl px-1.5 sm:px-3 py-2 text-xs sm:text-sm text-primary font-semibold cursor-pointer hover:bg-rose-50 dark:hover:bg-slate-800"
+            <div className="flex w-[5.5rem] shrink-0 items-center justify-end min-[380px]:w-32 sm:w-36">
+              {authLoading ? (
+                <div data-account-placeholder aria-hidden="true" className="flex h-11 w-full items-center justify-end px-2">
+                  <span className="h-4 w-full max-w-24 rounded-full bg-gray-200 dark:bg-slate-700" />
+                </div>
+              ) : user ? (
+                <div
+                  ref={accountRef}
+                  className="relative w-full min-w-0"
+                  onBlur={(event) => {
+                    if (!event.currentTarget.contains(event.relatedTarget)) setAccountOpen(false);
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === "Escape") {
+                      setAccountOpen(false);
+                      accountButtonRef.current?.focus();
+                    }
+                  }}
                 >
-                  <span className="max-w-16 min-[380px]:max-w-28 sm:max-w-40 truncate">Hello, {user.name}</span>
-                  <ChevronDown size={16} aria-hidden="true" />
-                </button>
-                {accountOpen && (
-                  <div id="account-dropdown" className="absolute right-0 top-full mt-3 w-56 rounded-2xl border border-gray-200 bg-white p-2 shadow-lg dark:border-slate-700 dark:bg-slate-900">
-                    <nav aria-label="Account" className="space-y-1">
-                      {accountSections.map((section) => (
-                        <Link key={section.id} to={accountSectionPath(section.id)} onClick={() => setAccountOpen(false)} className="block rounded-lg px-3 py-2 text-sm hover:bg-rose-50 dark:hover:bg-slate-800">
-                          {section.label}
-                        </Link>
-                      ))}
-                      {user.role === "admin" && <Link to="/admin" onClick={() => setAccountOpen(false)} className="block rounded-lg px-3 py-2 text-sm hover:bg-rose-50 dark:hover:bg-slate-800">Manage store</Link>}
-                      <button type="button" onClick={() => void handleLogout()} disabled={loggingOut} className="w-full rounded-lg px-3 py-2 text-left text-sm text-primary hover:bg-rose-50 disabled:opacity-60 dark:hover:bg-slate-800 cursor-pointer">
-                        {loggingOut ? "Signing out…" : "Logout"}
-                      </button>
-                    </nav>
-                    {authError && <p role="alert" className="p-3 text-sm text-red-600 dark:text-red-400">{authError}</p>}
-                  </div>
-                )}
-              </div>
-            ) : (
-              <Link
-                to="/login"
-                className="action-link px-3 sm:px-5"
-              >
-                Sign in
-              </Link>
-            )}
+                  <button
+                    ref={accountButtonRef}
+                    type="button"
+                    onClick={() => setAccountOpen(!accountOpen)}
+                    aria-expanded={accountOpen}
+                    aria-controls="account-dropdown"
+                    className="flex min-h-10 w-full items-center justify-end gap-1 rounded-xl px-1 sm:px-3 py-2 text-xs sm:text-sm text-primary font-semibold cursor-pointer hover:bg-rose-50 dark:hover:bg-slate-800"
+                  >
+                    <span className="min-w-0 truncate">Hello, {user.name}</span>
+                    <ChevronDown size={16} className="shrink-0" aria-hidden="true" />
+                  </button>
+                  {accountOpen && (
+                    <div id="account-dropdown" className="absolute right-0 top-full mt-3 w-56 rounded-2xl border border-gray-200 bg-white p-2 shadow-lg dark:border-slate-700 dark:bg-slate-900">
+                      <nav aria-label="Account" className="space-y-1">
+                        {accountSections.map((section) => (
+                          <Link key={section.id} to={accountSectionPath(section.id)} onClick={() => setAccountOpen(false)} className="block rounded-lg px-3 py-2 text-sm hover:bg-rose-50 dark:hover:bg-slate-800">
+                            {section.label}
+                          </Link>
+                        ))}
+                        {user.role === "admin" && <Link to="/admin" onClick={() => setAccountOpen(false)} className="block rounded-lg px-3 py-2 text-sm hover:bg-rose-50 dark:hover:bg-slate-800">Manage store</Link>}
+                        <button type="button" onClick={() => void handleLogout()} disabled={loggingOut} className="w-full rounded-lg px-3 py-2 text-left text-sm text-primary hover:bg-rose-50 disabled:opacity-60 dark:hover:bg-slate-800 cursor-pointer">
+                          {loggingOut ? "Signing out…" : "Logout"}
+                        </button>
+                      </nav>
+                      {authError && <p role="alert" className="p-3 text-sm text-red-600 dark:text-red-400">{authError}</p>}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <Link
+                  to="/login"
+                  className="action-link px-3 sm:px-5"
+                >
+                  Sign in
+                </Link>
+              )}
+            </div>
 
             <Button
               variant="icon"

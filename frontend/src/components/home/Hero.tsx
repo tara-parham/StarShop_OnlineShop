@@ -5,24 +5,30 @@ import heroImg from "../../assets/images/Hero.png";
 
 export default function Hero() {
   const navigate = useNavigate();
-  const { settings } = useShop();
+  const { settings, loading } = useShop();
   return (
-    <section className="relative overflow-hidden border-b border-rose-100 bg-linear-to-r from-rose-50 dark:from-slate-950 via-purple-50 dark:via-slate-900 to-pink-50 dark:to-rose-950 py-12 sm:py-16 lg:py-24 dark:border-slate-800">
+    <section aria-busy={loading} className="relative overflow-hidden border-b border-rose-100 bg-linear-to-r from-rose-50 dark:from-slate-950 via-purple-50 dark:via-slate-900 to-pink-50 dark:to-rose-950 py-12 sm:py-16 lg:py-24 dark:border-slate-800">
       <div className="store-container">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-16 items-center">
           <div className="space-y-6 text-center md:text-left">
-            <span className="inline-block px-3 py-1 text-xs font-semibold tracking-wider text-primary bg-rose-100 dark:bg-rose-950 uppercase rounded-full">
-              {settings?.announcement || "Your daily beauty ritual ✨"}
-            </span>
+            <div className="flex min-h-10 items-start justify-center sm:min-h-6 md:min-h-10 md:justify-start lg:min-h-6">
+              {!loading && (
+                <span className="rounded-full bg-rose-100 px-3 py-1 text-xs font-semibold leading-4 tracking-wider text-primary uppercase dark:bg-rose-950">
+                  {settings?.announcement || "Your daily beauty ritual ✨"}
+                </span>
+              )}
+            </div>
             <h1 className="text-4xl font-bold leading-[1.15] tracking-tight text-balance text-gray-900 lg:text-6xl dark:text-slate-100">
-              {settings?.heroTitle || "Natural Glow"} <br />
+              <span className={loading ? "invisible" : undefined}>
+                {settings?.heroTitle || "Natural Glow"}
+              </span>{" "}<br />
               <span className="text-transparent bg-clip-text bg-linear-to-r from-primary to-purple-600">
                 Your Unique Beauty
               </span>
             </h1>
-            <p className="text-base leading-relaxed text-gray-600 dark:text-slate-300 max-w-lg mx-auto md:mx-0 lg:text-lg">
-              {settings?.heroDescription ||
-                "Find your next favorite beauty essential."}
+            <p className="min-h-[3lh] text-base leading-relaxed text-gray-600 dark:text-slate-300 max-w-lg mx-auto sm:min-h-[2lh] md:mx-0 md:min-h-[3lh] lg:min-h-[2lh] lg:text-lg">
+              {!loading && (settings?.heroDescription ||
+                "Find your next favorite beauty essential.")}
             </p>
 
             <div className="flex flex-col sm:flex-row md:flex-col lg:flex-row gap-3 justify-center md:items-start md:justify-start">

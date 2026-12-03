@@ -1,9 +1,9 @@
 import { Link } from "react-router-dom";
 import { useShop } from "../../context/ShopContext";
 export function Footer() {
-  const { settings } = useShop();
+  const { settings, loading } = useShop();
   return (
-    <footer className="bg-gray-900 text-gray-300 mt-8 sm:mt-12 border-t border-gray-800">
+    <footer className={`bg-gray-900 text-gray-300 mt-8 sm:mt-12 border-t border-gray-800${loading ? " invisible" : ""}`}>
       <div className="store-container py-10 sm:py-12">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-8 lg:gap-12">
           <div className="col-span-2 sm:col-span-1 space-y-3">
