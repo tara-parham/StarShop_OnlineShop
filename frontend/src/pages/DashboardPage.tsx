@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "../context/AuthContext";
@@ -147,6 +148,35 @@ function UserInfoForm({ user }: { user: User }) {
   );
 }
 
+function PasswordInput({
+  id,
+  label,
+  ...inputProps
+}: Omit<ComponentProps<"input">, "type"> & { id: string; label: string }) {
+  const [visible, setVisible] = useState(false);
+  const VisibilityIcon = visible ? EyeOff : Eye;
+
+  return (
+    <>
+      <label htmlFor={id} className="field-label">{label}</label>
+      <div className="relative">
+        <input {...inputProps} id={id} type={visible ? "text" : "password"} className="field-input pr-12" />
+        <Button
+          type="button"
+          variant="icon"
+          size="sm"
+          aria-label={`${visible ? "Hide" : "Show"} ${label.toLowerCase()}`}
+          aria-controls={id}
+          className="absolute right-1 top-1/2 -translate-y-1/2"
+          onClick={() => setVisible((previous) => !previous)}
+        >
+          <VisibilityIcon size={18} aria-hidden="true" />
+        </Button>
+      </div>
+    </>
+  );
+}
+
 function ChangePasswordForm() {
   const [editing, setEditing] = useState(false);
   const [oldPassword, setOldPassword] = useState("");
@@ -184,12 +214,30 @@ function ChangePasswordForm() {
         <form onSubmit={handleSubmit}>
           <fieldset disabled={saving} className="space-y-5">
             <div>
-              <label htmlFor="old-password" className="field-label">Current password</label>
-              <input id="old-password" name="oldPassword" type="password" autoComplete="current-password" required maxLength={128} value={oldPassword} onChange={(event) => setOldPassword(event.target.value)} className="field-input" />
+              <PasswordInput
+                id="old-password"
+                label="Current password"
+                name="oldPassword"
+                autoComplete="current-password"
+                required
+                maxLength={128}
+                value={oldPassword}
+                onChange={(event) => setOldPassword(event.target.value)}
+              />
             </div>
             <div>
-              <label htmlFor="new-password" className="field-label">New password</label>
-              <input id="new-password" name="newPassword" type="password" autoComplete="new-password" required minLength={8} maxLength={128} value={newPassword} onChange={(event) => setNewPassword(event.target.value)} aria-describedby="new-password-help" className="field-input" />
+              <PasswordInput
+                id="new-password"
+                label="New password"
+                name="newPassword"
+                autoComplete="new-password"
+                required
+                minLength={8}
+                maxLength={128}
+                value={newPassword}
+                onChange={(event) => setNewPassword(event.target.value)}
+                aria-describedby="new-password-help"
+              />
               <p id="new-password-help" className="mt-1 text-sm text-gray-500 dark:text-slate-400">Use 8–128 characters.</p>
             </div>
             {error && <p role="alert" className="text-red-600 dark:text-red-400">{error}</p>}

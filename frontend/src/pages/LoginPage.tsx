@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import { Button } from "../components/ui/Button";
 import { useAuth } from "../context/AuthContext";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -7,6 +8,7 @@ export function LoginPage() {
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [name, setName] = useState("");
   const { login } = useAuth();
   const navigate = useNavigate();
@@ -71,18 +73,31 @@ export function LoginPage() {
 
           <div>
             <label htmlFor="login-password" className="field-label">Password</label>
-            <input
-              id="login-password"
-              type="password"
-              minLength={8}
-              maxLength={128}
-              autoComplete={isLogin ? "current-password" : "new-password"}
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Please enter your chosen password"
-              className="field-input"
-            />
+            <div className="relative">
+              <input
+                id="login-password"
+                type={showPassword ? "text" : "password"}
+                minLength={8}
+                maxLength={128}
+                autoComplete={isLogin ? "current-password" : "new-password"}
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Please enter your chosen password"
+                className="field-input pr-12"
+              />
+              <Button
+                type="button"
+                variant="icon"
+                size="sm"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-controls="login-password"
+                className="absolute right-1 top-1/2 -translate-y-1/2"
+                onClick={() => setShowPassword((visible) => !visible)}
+              >
+                {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+              </Button>
+            </div>
           </div>
 
           <Button disabled={busy} type="submit" className="w-full mt-2">
@@ -96,7 +111,10 @@ export function LoginPage() {
             variant="outline"
             size="sm"
             type="button"
-            onClick={() => setIsLogin(!isLogin)}
+            onClick={() => {
+              setIsLogin(!isLogin);
+              setShowPassword(false);
+            }}
           >
             {isLogin ? "Sign Up" : "Sign In"}
           </Button>
