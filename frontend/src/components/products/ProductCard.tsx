@@ -4,6 +4,7 @@ import { Button } from "../ui/Button";
 import { useCart } from "../../context/CartContext";
 import { formatPrice } from "../../utils/formatPrice";
 import { FavoriteButton } from "./FavoriteButton";
+import { ProductBadges } from "./ProductBadges";
 
 interface ProductCardProps {
   product: Product;
@@ -22,6 +23,7 @@ export function ProductCard({ product }: ProductCardProps) {
           />
         </Link>
         <FavoriteButton product={product} className="absolute left-3 top-3" />
+        <ProductBadges product={product} />
         <span className="absolute right-2 bottom-2 max-w-[calc(100%-1rem)] rounded-full bg-amber-100 dark:bg-amber-950/90 px-2.5 py-1 text-xs font-medium text-amber-900 dark:text-amber-200 backdrop-blur-md sm:right-3 sm:bottom-3">
           {product.category}
         </span>
@@ -39,7 +41,7 @@ export function ProductCard({ product }: ProductCardProps) {
             {formatPrice(product.price)}
           </span>
           <span className="text-xs font-medium text-amber-700 dark:text-amber-300">
-            {product.rating > 0 ? `★ ${product.rating}` : "New"}
+            {product.rating > 0 ? `★ ${product.rating}` : "Unrated"}
           </span>
         </div>
 

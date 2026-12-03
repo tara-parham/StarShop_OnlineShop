@@ -117,5 +117,7 @@ export const seedProducts: Product[] = entries.map(
     description,
     rating: 0,
     inStock: index !== 2,
+    newProduct: false,
+    popularProduct: false,
   }),
 );

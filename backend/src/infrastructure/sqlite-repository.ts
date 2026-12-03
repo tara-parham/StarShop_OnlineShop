@@ -11,6 +11,22 @@ import type {
   Order,
 } from "../domain/models.js";
 import { defaultSettings, seedProducts } from "./seed.js";
+
+type ProductRow = Omit<Product, "inStock" | "newProduct" | "popularProduct"> & {
+  inStock: number;
+  newProduct: number;
+  popularProduct: number;
+};
+
+function readProduct(row: ProductRow): Product {
+  return {
+    ...row,
+    inStock: Boolean(row.inStock),
+    newProduct: Boolean(row.newProduct),
+    popularProduct: Boolean(row.popularProduct),
+  };
+}
+
 export class SqliteRepository implements ShopRepository {
   readonly db: Database.Database;
   constructor(path: string) {
@@ -48,36 +64,68 @@ export class SqliteRepository implements ShopRepository {
         `);
       })();
     }
-    if (
-      !this.db.prepare("SELECT version FROM migrations WHERE version = 1").get()
-    ) {
-      this.db.transaction(() => {
+    this.initializeCatalog();
+  }
+  private initializeCatalog() {
+    const migration = this.db.prepare("SELECT version FROM migrations WHERE version = ?");
+    if (migration.get(1) && migration.get(3)) return;
+
+    this.db.transaction(() => {
+      const addBadges = !migration.get(3);
+      if (addBadges) {
+        this.db.exec(`
+          ALTER TABLE products ADD COLUMN newProduct INTEGER NOT NULL DEFAULT 0 CHECK(newProduct IN (0,1));
+          ALTER TABLE products ADD COLUMN popularProduct INTEGER NOT NULL DEFAULT 0 CHECK(popularProduct IN (0,1));
+        `);
+      }
+      if (!migration.get(1)) {
         for (const product of seedProducts) this.saveProduct(product);
         this.saveSettings(defaultSettings);
         this.db.prepare("INSERT INTO migrations VALUES (1)").run();
-      })();
-    }
+      }
+      if (addBadges) {
+        const sampleIds = seedProducts.map((product) => product.id);
+        const placeholders = sampleIds.map(() => "?").join(",");
+        const selected = this.db
+          .prepare(`SELECT id FROM products WHERE id IN (${placeholders}) ORDER BY random() LIMIT 6`)
+          .all(...sampleIds) as { id: string }[];
+        const update = this.db.prepare(
+          "UPDATE products SET newProduct = ?, popularProduct = ? WHERE id = ?",
+        );
+        selected.forEach(({ id }, index) =>
+          update.run(Number(index < 4), Number(index < 2 || index >= 4), id),
+        );
+        this.db.prepare("INSERT INTO migrations VALUES (3)").run();
+      }
+    })();
   }
   products() {
     return (
       this.db
         .prepare("SELECT * FROM products ORDER BY rowid")
-        .all() as Product[]
-    ).map((p) => ({ ...p, inStock: Boolean(p.inStock) }));
+        .all() as ProductRow[]
+    ).map(readProduct);
   }
   product(id: string) {
-    const p = this.db.prepare("SELECT * FROM products WHERE id = ?").get(id) as
-      Product | undefined;
-    return p && { ...p, inStock: Boolean(p.inStock) };
+    const row = this.db.prepare("SELECT * FROM products WHERE id = ?").get(id) as
+      ProductRow | undefined;
+    return row && readProduct(row);
   }
-  saveProduct(p: Product) {
+  saveProduct(product: Product) {
     this.db
       .prepare(
-        `INSERT INTO products VALUES (@id,@name,@brand,@category,@description,@image,@price,@rating,@inStock)
+        `INSERT INTO products (id,name,brand,category,description,image,price,rating,inStock,newProduct,popularProduct)
+      VALUES (@id,@name,@brand,@category,@description,@image,@price,@rating,@inStock,@newProduct,@popularProduct)
       ON CONFLICT(id) DO UPDATE SET name=excluded.name, brand=excluded.brand, category=excluded.category,
-      description=excluded.description, image=excluded.image, price=excluded.price, rating=excluded.rating, inStock=excluded.inStock`,
+      description=excluded.description, image=excluded.image, price=excluded.price, rating=excluded.rating,
+      inStock=excluded.inStock, newProduct=excluded.newProduct, popularProduct=excluded.popularProduct`,
       )
-      .run({ ...p, inStock: Number(p.inStock) });
+      .run({
+        ...product,
+        inStock: Number(product.inStock),
+        newProduct: Number(product.newProduct),
+        popularProduct: Number(product.popularProduct),
+      });
   }
   deleteProduct(id: string) {
     return (
@@ -96,7 +144,7 @@ export class SqliteRepository implements ShopRepository {
   favorites(userId: string) {
     return (this.db.prepare(
       "SELECT p.* FROM products p JOIN favorites f ON p.id = f.productId WHERE f.userId = ? ORDER BY f.rowid DESC",
-    ).all(userId) as Product[]).map((p) => ({ ...p, inStock: Boolean(p.inStock) }));
+    ).all(userId) as ProductRow[]).map(readProduct);
   }
   addFavorite(userId: string, productId: string) {
     this.db.prepare(

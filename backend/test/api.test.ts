@@ -53,6 +53,8 @@ test("catalog, authorization, CRUD, settings, sessions, uploads and persistence"
     const initial = await (await request("/products")).json();
     assert.equal(initial.length, 12);
     assert.equal(initial[0].rating, 0);
+    assert.equal(initial.filter((product: { newProduct: boolean }) => product.newProduct === true).length, 4);
+    assert.equal(initial.filter((product: { popularProduct: boolean }) => product.popularProduct === true).length, 4);
     assert.equal((await request("/products", "POST", {})).status, 401);
     assert.equal(
       (
@@ -116,6 +118,10 @@ test("catalog, authorization, CRUD, settings, sessions, uploads and persistence"
       400,
     );
     assert.equal(
+      (await request("/products", "POST", { ...input, newProduct: "true" })).status,
+      400,
+    );
+    assert.equal(
       (
         await request("/products", "POST", {
           ...input,
@@ -127,6 +133,18 @@ test("catalog, authorization, CRUD, settings, sessions, uploads and persistence"
     const createdResponse = await request("/products", "POST", input);
     assert.equal(createdResponse.status, 201);
     const created = await createdResponse.json();
+    assert.equal(created.newProduct, false);
+    assert.equal(created.popularProduct, false);
+    assert.equal(
+      (
+        await request(`/products/${created.id}`, "PUT", {
+          ...input,
+          newProduct: true,
+          popularProduct: true,
+        })
+      ).status,
+      200,
+    );
     assert.equal(
       (
         await request(`/products/${created.id}`, "PUT", {
@@ -137,10 +155,10 @@ test("catalog, authorization, CRUD, settings, sessions, uploads and persistence"
       ).status,
       200,
     );
-    assert.equal(
-      (await (await request(`/products/${created.id}`)).json()).inStock,
-      false,
-    );
+    const updated = await (await request(`/products/${created.id}`)).json();
+    assert.equal(updated.inStock, false);
+    assert.equal(updated.newProduct, true);
+    assert.equal(updated.popularProduct, true);
     const settings = await (await request("/settings")).json();
     assert.equal(
       (

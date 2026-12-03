@@ -4,6 +4,7 @@ import { Button } from "../components/ui/Button";
 import { useCart } from "../context/CartContext";
 import { formatPrice } from "../utils/formatPrice";
 import { FavoriteButton } from "../components/products/FavoriteButton";
+import { ProductBadges } from "../components/products/ProductBadges";
 
 export function ProductDetailsPage() {
   const { id } = useParams<{ id: string }>();
@@ -42,12 +43,13 @@ export function ProductDetailsPage() {
       </div>
 
       <div className="surface grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12 lg:p-8">
-        <div className="flex min-w-0 items-center justify-center bg-gray-50 dark:bg-slate-950 overflow-hidden rounded-xl p-6 sm:p-8">
+        <div className="relative flex min-w-0 items-center justify-center bg-gray-50 dark:bg-slate-950 overflow-hidden rounded-xl p-6 sm:p-8">
           <img
             className="w-full max-h-96 object-contain hover:scale-105 transition-transform duration-300"
             src={product.image}
             alt={product.name}
           />
+          <ProductBadges product={product} />
         </div>
 
         <div className="flex min-w-0 flex-col justify-between gap-4 py-1">
@@ -70,7 +72,7 @@ export function ProductDetailsPage() {
             <div className="flex items-center gap-2 mb-6">
               <span className="text-yellow-400">★</span>
               <span className="text-sm font-semibold text-gray-700 dark:text-slate-200">
-                {product.rating > 0 ? product.rating : "New product"}
+                {product.rating > 0 ? product.rating : "No ratings yet"}
               </span>
               {product.rating > 0 && (
                 <span className="text-xs text-gray-400">(out of 5)</span>

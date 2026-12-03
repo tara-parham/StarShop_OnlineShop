@@ -23,8 +23,13 @@ export class ShopService {
     return product;
   }
   saveProduct(input: ProductInput, id?: string) {
-    if (id) this.product(id);
-    const product = { ...input, id: id ?? randomUUID() };
+    const existing = id ? this.product(id) : undefined;
+    const product = {
+      ...input,
+      id: id ?? randomUUID(),
+      newProduct: input.newProduct ?? existing?.newProduct ?? false,
+      popularProduct: input.popularProduct ?? existing?.popularProduct ?? false,
+    };
     this.repository.saveProduct(product);
     return product;
   }

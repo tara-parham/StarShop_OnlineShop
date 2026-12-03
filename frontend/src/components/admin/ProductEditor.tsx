@@ -11,7 +11,14 @@ const emptyProduct: Omit<Product, "id"> = {
   price: 0,
   rating: 0,
   inStock: true,
+  newProduct: false,
+  popularProduct: false,
 };
+const productBadges = [
+  { key: "newProduct", label: "Show New badge" },
+  { key: "popularProduct", label: "Show Popular badge" },
+] as const;
+
 export function ProductEditor({
   product,
   onSaved,
@@ -169,6 +176,17 @@ export function ProductEditor({
         />{" "}
         Available in stock
       </label>
+      {productBadges.map(({ key, label }) => (
+        <label key={key} className="flex! items-center gap-2">
+          <input
+            type="checkbox"
+            className="w-auto!"
+            checked={draft[key]}
+            onChange={(event) => update(key, event.target.checked)}
+          />
+          {label}
+        </label>
+      ))}
       <p className="text-sm text-gray-500 dark:text-slate-400">
         New products start without a customer rating.
       </p>

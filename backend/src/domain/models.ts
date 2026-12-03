@@ -8,8 +8,12 @@ export interface Product {
   price: number;
   rating: number;
   inStock: boolean;
+  newProduct: boolean;
+  popularProduct: boolean;
 }
-export type ProductInput = Omit<Product, "id">;
+type ProductFlags = "newProduct" | "popularProduct";
+export type ProductInput = Omit<Product, "id" | ProductFlags> &
+  Partial<Pick<Product, ProductFlags>>;
 export interface Settings {
   storeName: string;
   heroTitle: string;

@@ -38,7 +38,7 @@ export default function Hero() {
               <Button
                 variant="outline"
                 size="lg"
-                onClick={() => navigate("/products?sort=price-asc")}
+                onClick={() => navigate("/collections")}
               >
                 Explore the Collection
               </Button>

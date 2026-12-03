@@ -52,6 +52,8 @@ export const productSchema = z.object({
     ),
   rating: z.number().min(0).max(5),
   inStock: z.boolean(),
+  newProduct: z.boolean().optional(),
+  popularProduct: z.boolean().optional(),
 });
 export const settingsSchema = z.object({
   storeName: text(80),

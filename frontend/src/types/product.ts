@@ -10,4 +10,6 @@ export interface Product {
   image: string;
   category: Category;
   inStock: boolean;
+  newProduct: boolean;
+  popularProduct: boolean;
 }
