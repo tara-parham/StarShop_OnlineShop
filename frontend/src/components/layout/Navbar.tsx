@@ -2,13 +2,14 @@ import { useTheme } from "../../context/ThemeContext";
 import { useShop } from "../../context/ShopContext";
 import { useEffect, useRef, useState } from "react";
 import type { Category } from "../../types/product";
-import { ShoppingBag, Search, Menu, X, Sun, Moon, ChevronDown } from "lucide-react";
+import { ShoppingBag, Menu, X, Sun, Moon, ChevronDown } from "lucide-react";
 import { Button } from "../ui/Button";
 import logoImg from "../../assets/images/logo.png";
 import { useCart } from "../../context/CartContext";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { accountSections, accountSectionPath } from "../../lib/accountNavigation";
+import { NavbarSearch } from "./NavbarSearch";
 
 const catogories: Category[] = [
   "Cosmetics",
@@ -19,15 +20,12 @@ const catogories: Category[] = [
 
 export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
-  const [showSearch, setShowSearch] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
   const [accountOpen, setAccountOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const accountRef = useRef<HTMLDivElement>(null);
   const accountButtonRef = useRef<HTMLButtonElement>(null);
   const { totalCount } = useCart();
   const { user, loading: authLoading, logout, error: authError } = useAuth();
-  const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
   const { settings } = useShop();
 
@@ -45,14 +43,6 @@ export function Navbar() {
     setLoggingOut(false);
   }
 
-  function handleSearchSubmit(e: React.SubmitEvent) {
-    e.preventDefault();
-    if (searchQuery.trim()) {
-      navigate(`/products?search=${encodeURIComponent(searchQuery.trim())}`);
-      setShowSearch(false);
-      setSearchQuery("");
-    }
-  }
   return (
     <header className="sticky top-0 z-50 bg-white/80 dark:bg-slate-900/90 backdrop-blur-md border-b border-rose-100 dark:border-slate-800">
       <div className="store-container max-sm:px-3">
@@ -102,33 +92,7 @@ export function Navbar() {
                 {totalCount}
               </span>
             </Link>
-            <div className="sm:relative">
-              <Button
-                variant="icon"
-                size="sm"
-                onClick={() => setShowSearch(!showSearch)}
-                aria-label="Search"
-              >
-                <Search size={20} />
-              </Button>
-
-              {showSearch && (
-                <form
-                  onSubmit={handleSearchSubmit}
-                  className="absolute left-4 right-4 top-full mt-2 sm:left-auto sm:right-0 sm:top-12 sm:mt-0 z-50 bg-white dark:bg-slate-900 shadow-lg rounded-2xl p-3 border border-gray-200 dark:border-slate-800 flex items-center gap-2 sm:w-80 max-w-[calc(100vw-2rem)]"
-                >
-                  <input
-                    type="text"
-                    placeholder="Search Products"
-                    value={searchQuery}
-                    autoFocus
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="field-input"
-                  />
-                  <Button>Go</Button>
-                </form>
-              )}
-            </div>
+            <NavbarSearch />
 
             <div className="flex w-22 shrink-0 items-center justify-end min-[380px]:w-32 sm:w-36">
               {authLoading ? (

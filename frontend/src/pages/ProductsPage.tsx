@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { useShop, CatalogStatus } from "../context/ShopContext";
 import { ProductsFilter } from "../components/products/ProductFilters";
 import { ProductCard } from "../components/products/ProductCard";
+import { searchProducts } from "../utils/searchProducts";
 
 export function ProductsPage() {
   const { products, loading, error } = useShop();
@@ -29,15 +30,12 @@ export function ProductsPage() {
   const categories = Array.from(new Set(products.map((p) => p.category)));
 
   const filteredProducts = useMemo(() => {
-    return products
+    return searchProducts(products, searchQuery)
       .filter((product) => {
         const matchesCategory =
           selectedCategory === "All" || selectedCategory === product.category;
         const matchesPrice = product.price <= maxPrice;
-        const matchesSearch = (product.name + " " + product.brand)
-          .toLowerCase()
-          .includes(searchQuery.toLowerCase());
-        return matchesCategory && matchesPrice && matchesSearch;
+        return matchesCategory && matchesPrice;
       })
       .sort((firstProduct, secondProduct) => {
         if (sortBy === "price-asc")
