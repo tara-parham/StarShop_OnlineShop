@@ -42,6 +42,7 @@ Sign in at `/login` with that account and open `/admin` (also available through 
 The admin can:
 
 - Create, edit, and delete products, including prices, categories, descriptions, and stock availability.
+- Review and delete product comments from Manage Comments or from product pages. Deleting a comment also deletes all replies beneath it.
 - Upload JPEG, PNG, or WebP images up to 5 MB, or provide an HTTPS image URL. The API checks the file signature and generates filenames.
 - Change the store name, home page title, description, announcement, and contact email.
 
@@ -49,7 +50,9 @@ The storefront reads its catalog and settings from the API. Catalog requests are
 
 Each product card has a heart that toggles Favorites. Guest selections are saved in browser storage and added to the account on sign-in or registration. Account favorites are stored in SQLite, remain private to each user, and appear in the dashboard's Favorites section. Click a filled heart to remove a saved product. Deleted catalog products are automatically removed from favorites.
 
-The dashboard sidebar and navbar account dropdown link to the same User Info, Orders, and Favorites sections, and both include Logout. The navbar greets the signed-in user by their saved name. User Info is read-only until Edit Info is selected. Saving updates the name, address, city, and zipcode in SQLite; changing the name immediately updates the greeting. Email remains read-only, and the API rejects email changes. Cancel discards unsaved edits. Change password opens a separate form that requires the current password before saving a new scrypt password hash. Existing databases are migrated automatically on API startup.
+On each product page, guests and signed-in customers can leave or update a rating from one to five stars in half-star steps. Product cards and pages show the average, and an average above three earns the Recommended badge. Customers can also post comments, reply, and like or dislike comments. Comments show the date and time and use the account name or an optional guest name, defaulting to Anonymous. SQLite stores all feedback, and a cookie lets guests update their rating and reactions from the same browser.
+
+The dashboard sidebar and navbar account dropdown link to User Info, Orders, Favorites, and Your Comments, and both include Logout. Your Comments lists the product, text, and timestamp for comments and replies posted while signed in. Admins see Manage Comments in its place, which lists comments and replies from all products, including guest posts. The navbar greets the signed-in user by their saved name. User Info is read-only until Edit Info is selected. Saving updates the name, address, city, and zipcode in SQLite; changing the name immediately updates the greeting. Email remains read-only, and the API rejects email changes. Cancel discards unsaved edits. Change password opens a separate form that requires the current password before saving a new scrypt password hash. Existing databases are migrated automatically on API startup.
 
 Checkout requires sign-in, prefills saved user information, and stores orders in SQLite. Orders are private to the account that placed them. Each order summary links to its details, including the purchase date, shipping details, products, quantities, and total. Detail links can be bookmarked; the API checks account ownership on each request. The server validates stock availability and calculates totals from current catalog prices. Product and shipping details are preserved with the order even if the catalog or profile changes later.
 

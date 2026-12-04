@@ -5,6 +5,8 @@ import { useCart } from "../context/CartContext";
 import { formatPrice } from "../utils/formatPrice";
 import { FavoriteButton } from "../components/products/FavoriteButton";
 import { ProductBadges } from "../components/products/ProductBadges";
+import { ProductRating } from "../components/products/ProductRating";
+import { ProductFeedback } from "../components/products/ProductFeedback";
 
 export function ProductDetailsPage() {
   const { id } = useParams<{ id: string }>();
@@ -37,7 +39,7 @@ export function ProductDetailsPage() {
           Products
         </Link>
         <span>/</span>
-        <span className="text-gray-800 dark:text-slate-100 font-medium break-words">
+        <span className="text-gray-800 dark:text-slate-100 font-medium wrap-break-words">
           {product.name}
         </span>
       </div>
@@ -59,7 +61,7 @@ export function ProductDetailsPage() {
                 <span className="inline-block text-primary bg-primary/10 text-sm font-semibold px-3 py-1 rounded-full mb-3">
                   {product.category}
                 </span>
-                <h1 className="font-bold text-2xl lg:text-3xl leading-tight tracking-tight text-gray-900 dark:text-slate-100 [overflow-wrap:anywhere]">
+                <h1 className="font-bold text-2xl lg:text-3xl leading-tight tracking-tight text-gray-900 dark:text-slate-100 [wrap:anywhere]">
                   {product.name}
                 </h1>
               </div>
@@ -69,14 +71,8 @@ export function ProductDetailsPage() {
               />
             </div>
 
-            <div className="flex items-center gap-2 mb-6">
-              <span className="text-yellow-400">★</span>
-              <span className="text-sm font-semibold text-gray-700 dark:text-slate-200">
-                {product.rating > 0 ? product.rating : "No ratings yet"}
-              </span>
-              {product.rating > 0 && (
-                <span className="text-xs text-gray-400">(out of 5)</span>
-              )}
+            <div className="mb-6">
+              <ProductRating product={product} showCount />
             </div>
 
             <p className="leading-relaxed mb-6 text-gray-600 dark:text-slate-300">
@@ -108,6 +104,7 @@ export function ProductDetailsPage() {
           </div>
         </div>
       </div>
+      <ProductFeedback key={product.id} productId={product.id} />
     </div>
   );
 }

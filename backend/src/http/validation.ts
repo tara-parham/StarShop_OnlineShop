@@ -29,6 +29,13 @@ export const orderSchema = z.object({
     "Each product must appear only once.",
   ),
 });
+export const ratingSchema = z.object({ rating: z.number().min(1).max(5).multipleOf(0.5) });
+export const commentSchema = z.object({
+  name: z.string().trim().max(100).optional(),
+  body: text(2000),
+  parentId: z.uuid().optional(),
+});
+export const reactionSchema = z.object({ reaction: z.enum(["like", "dislike"]).nullable() });
 export const productSchema = z.object({
   name: text(160),
   brand: text(100),
@@ -50,7 +57,6 @@ export const productSchema = z.object({
       (n) => Math.abs(n * 100 - Math.round(n * 100)) < 0.00001,
       "Use at most two decimal places.",
     ),
-  rating: z.number().min(0).max(5),
   inStock: z.boolean(),
   newProduct: z.boolean().optional(),
   popularProduct: z.boolean().optional(),

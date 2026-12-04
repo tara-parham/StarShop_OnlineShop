@@ -4,6 +4,7 @@ import {
   QueryClient,
   QueryClientProvider,
   useQuery,
+  useQueryClient,
 } from "@tanstack/react-query";
 import { api } from "../lib/api";
 import type { Product } from "../types/product";
@@ -20,6 +21,7 @@ interface ShopState {
   loading: boolean;
   error: string;
   refresh: () => Promise<void>;
+  updateRating: (product: Product) => void;
 }
 const ShopContext = createContext<ShopState | null>(null);
 const queryClient = new QueryClient();
@@ -31,6 +33,7 @@ async function fetchShop() {
   return { products, settings };
 }
 function ShopStateProvider({ children }: { children: ReactNode }) {
+  const client = useQueryClient();
   const { data, isPending, error, refetch } = useQuery({
     queryKey: ["shop"],
     queryFn: fetchShop,
@@ -38,6 +41,16 @@ function ShopStateProvider({ children }: { children: ReactNode }) {
   });
   async function refresh() {
     await refetch({ throwOnError: true });
+  }
+  function updateRating({ id, rating, ratingCount }: Product) {
+    client.setQueryData<Awaited<ReturnType<typeof fetchShop>>>(["shop"], (current) =>
+      current && {
+        ...current,
+        products: current.products.map((product) =>
+          product.id === id ? { ...product, rating, ratingCount } : product,
+        ),
+      },
+    );
   }
   return (
     <ShopContext.Provider
@@ -47,6 +60,7 @@ function ShopStateProvider({ children }: { children: ReactNode }) {
         loading: isPending,
         error: error?.message ?? "",
         refresh,
+        updateRating,
       }}
     >
       {children}

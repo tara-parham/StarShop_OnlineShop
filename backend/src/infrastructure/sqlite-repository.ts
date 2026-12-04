@@ -3,7 +3,13 @@ import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import type {
   Account,
+  CommentHistoryEntry,
+  CommentReaction,
+  CommentRecord,
+  ManagedComment,
   Product,
+  ProductComment,
+  ProductRecord,
   Settings,
   ShopRepository,
   User,
@@ -17,6 +23,16 @@ type ProductRow = Omit<Product, "inStock" | "newProduct" | "popularProduct"> & {
   newProduct: number;
   popularProduct: number;
 };
+
+const ratedProduct = `p.id, p.name, p.brand, p.category, p.description, p.image, p.price,
+  p.inStock, p.newProduct, p.popularProduct,
+  COALESCE((SELECT AVG(rating) FROM product_ratings WHERE productId = p.id), 0) AS rating,
+  (SELECT COUNT(*) FROM product_ratings WHERE productId = p.id) AS ratingCount`;
+const commentsWithReactions = `SELECT c.id, c.parentId, c.authorName, c.body, c.createdAt,
+  COUNT(CASE WHEN r.reaction = 'like' THEN 1 END) AS likes,
+  COUNT(CASE WHEN r.reaction = 'dislike' THEN 1 END) AS dislikes,
+  MAX(CASE WHEN r.visitorId = ? THEN r.reaction END) AS myReaction
+  FROM product_comments c LEFT JOIN comment_reactions r ON r.commentId = c.id`;
 
 function readProduct(row: ProductRow): Product {
   return {
@@ -65,6 +81,49 @@ export class SqliteRepository implements ShopRepository {
       })();
     }
     this.initializeCatalog();
+    if (!this.db.prepare("SELECT version FROM migrations WHERE version = 4").get()) {
+      this.db.transaction(() => {
+        this.db.exec(`
+          CREATE TABLE product_ratings (
+            productId TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+            visitorId TEXT NOT NULL,
+            rating REAL NOT NULL CHECK(rating BETWEEN 1 AND 5 AND rating * 2 = CAST(rating * 2 AS INTEGER)),
+            PRIMARY KEY (productId, visitorId));
+          CREATE TABLE product_comments (
+            id TEXT PRIMARY KEY,
+            productId TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+            parentId TEXT,
+            authorName TEXT NOT NULL,
+            body TEXT NOT NULL,
+            createdAt TEXT NOT NULL,
+            UNIQUE (productId, id),
+            FOREIGN KEY (productId, parentId) REFERENCES product_comments(productId, id));
+          CREATE TABLE comment_reactions (
+            commentId TEXT NOT NULL REFERENCES product_comments(id) ON DELETE CASCADE,
+            visitorId TEXT NOT NULL,
+            reaction TEXT NOT NULL CHECK(reaction IN ('like', 'dislike')),
+            PRIMARY KEY (commentId, visitorId));
+          INSERT INTO migrations VALUES (4);
+        `);
+      })();
+    }
+    if (!this.db.prepare("SELECT version FROM migrations WHERE version = 5").get()) {
+      this.db.transaction(() => {
+        this.db.exec(`
+          ALTER TABLE product_comments ADD COLUMN authorUserId TEXT REFERENCES users(id) ON DELETE SET NULL;
+          CREATE INDEX product_comments_author_created ON product_comments(authorUserId, createdAt DESC);
+          INSERT INTO migrations VALUES (5);
+        `);
+      })();
+    }
+    if (!this.db.prepare("SELECT version FROM migrations WHERE version = 6").get()) {
+      this.db.transaction(() => {
+        this.db.exec(`
+          CREATE INDEX product_comments_parent ON product_comments(productId, parentId);
+          INSERT INTO migrations VALUES (6);
+        `);
+      })();
+    }
   }
   private initializeCatalog() {
     const migration = this.db.prepare("SELECT version FROM migrations WHERE version = ?");
@@ -102,22 +161,22 @@ export class SqliteRepository implements ShopRepository {
   products() {
     return (
       this.db
-        .prepare("SELECT * FROM products ORDER BY rowid")
+        .prepare(`SELECT ${ratedProduct} FROM products p ORDER BY p.rowid`)
         .all() as ProductRow[]
     ).map(readProduct);
   }
   product(id: string) {
-    const row = this.db.prepare("SELECT * FROM products WHERE id = ?").get(id) as
+    const row = this.db.prepare(`SELECT ${ratedProduct} FROM products p WHERE p.id = ?`).get(id) as
       ProductRow | undefined;
     return row && readProduct(row);
   }
-  saveProduct(product: Product) {
+  saveProduct(product: ProductRecord) {
     this.db
       .prepare(
         `INSERT INTO products (id,name,brand,category,description,image,price,rating,inStock,newProduct,popularProduct)
-      VALUES (@id,@name,@brand,@category,@description,@image,@price,@rating,@inStock,@newProduct,@popularProduct)
+      VALUES (@id,@name,@brand,@category,@description,@image,@price,0,@inStock,@newProduct,@popularProduct)
       ON CONFLICT(id) DO UPDATE SET name=excluded.name, brand=excluded.brand, category=excluded.category,
-      description=excluded.description, image=excluded.image, price=excluded.price, rating=excluded.rating,
+      description=excluded.description, image=excluded.image, price=excluded.price,
       inStock=excluded.inStock, newProduct=excluded.newProduct, popularProduct=excluded.popularProduct`,
       )
       .run({
@@ -132,6 +191,63 @@ export class SqliteRepository implements ShopRepository {
       this.db.prepare("DELETE FROM products WHERE id = ?").run(id).changes > 0
     );
   }
+  rating(productId: string, visitorId: string) {
+    const row = this.db.prepare("SELECT rating FROM product_ratings WHERE productId = ? AND visitorId = ?")
+      .get(productId, visitorId) as { rating: number } | undefined;
+    return row?.rating ?? null;
+  }
+  saveRating(productId: string, visitorId: string, rating: number) {
+    this.db.prepare(`INSERT INTO product_ratings (productId, visitorId, rating) VALUES (?, ?, ?)
+      ON CONFLICT(productId, visitorId) DO UPDATE SET rating = excluded.rating`)
+      .run(productId, visitorId, rating);
+  }
+  comments(productId: string, visitorId: string) {
+    return this.db.prepare(`${commentsWithReactions} WHERE c.productId = ? GROUP BY c.id ORDER BY c.rowid`)
+      .all(visitorId, productId) as ProductComment[];
+  }
+  comment(productId: string, commentId: string, visitorId: string) {
+    return this.db.prepare(`${commentsWithReactions} WHERE c.productId = ? AND c.id = ? GROUP BY c.id`)
+      .get(visitorId, productId, commentId) as ProductComment | undefined;
+  }
+  commentExists(productId: string, commentId: string) {
+    return Boolean(this.db.prepare("SELECT 1 FROM product_comments WHERE productId = ? AND id = ?")
+      .get(productId, commentId));
+  }
+  saveComment(productId: string, comment: CommentRecord, authorUserId: string | null) {
+    this.db.prepare(`INSERT INTO product_comments (id, productId, parentId, authorName, body, createdAt, authorUserId)
+      VALUES (@id, @productId, @parentId, @authorName, @body, @createdAt, @authorUserId)`)
+      .run({ productId, authorUserId, ...comment });
+  }
+  deleteComment(productId: string, commentId: string) {
+    const rows = this.db.prepare(`WITH RECURSIVE thread(id) AS (
+        SELECT id FROM product_comments WHERE productId = @productId AND id = @commentId
+        UNION ALL
+        SELECT child.id FROM product_comments child JOIN thread ON child.parentId = thread.id
+        WHERE child.productId = @productId
+      ) DELETE FROM product_comments WHERE id IN (SELECT id FROM thread) RETURNING id`)
+      .all({ productId, commentId }) as { id: string }[];
+    return rows.map(({ id }) => id);
+  }
+  commentHistory(userId: string) {
+    return this.db.prepare(`SELECT c.id, c.productId, p.name AS productName, c.body, c.createdAt
+      FROM product_comments c JOIN products p ON p.id = c.productId
+      WHERE c.authorUserId = ? ORDER BY c.createdAt DESC, c.rowid DESC`)
+      .all(userId) as CommentHistoryEntry[];
+  }
+  allComments() {
+    return this.db.prepare(`SELECT c.id, c.productId, p.name AS productName, c.authorName, c.body, c.createdAt
+      FROM product_comments c JOIN products p ON p.id = c.productId ORDER BY c.createdAt DESC, c.rowid DESC`)
+      .all() as ManagedComment[];
+  }
+  saveCommentReaction(commentId: string, visitorId: string, reaction: CommentReaction | null) {
+    if (reaction === null) {
+      this.db.prepare("DELETE FROM comment_reactions WHERE commentId = ? AND visitorId = ?").run(commentId, visitorId);
+    } else {
+      this.db.prepare(`INSERT INTO comment_reactions (commentId, visitorId, reaction) VALUES (?, ?, ?)
+        ON CONFLICT(commentId, visitorId) DO UPDATE SET reaction = excluded.reaction`)
+        .run(commentId, visitorId, reaction);
+    }
+  }
   settings(): Settings {
     return JSON.parse(
       (
@@ -143,7 +259,7 @@ export class SqliteRepository implements ShopRepository {
   }
   favorites(userId: string) {
     return (this.db.prepare(
-      "SELECT p.* FROM products p JOIN favorites f ON p.id = f.productId WHERE f.userId = ? ORDER BY f.rowid DESC",
+      `SELECT ${ratedProduct} FROM products p JOIN favorites f ON p.id = f.productId WHERE f.userId = ? ORDER BY f.rowid DESC`,
     ).all(userId) as ProductRow[]).map(readProduct);
   }
   addFavorite(userId: string, productId: string) {

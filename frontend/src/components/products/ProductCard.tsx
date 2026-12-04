@@ -5,6 +5,7 @@ import { useCart } from "../../context/CartContext";
 import { formatPrice } from "../../utils/formatPrice";
 import { FavoriteButton } from "./FavoriteButton";
 import { ProductBadges } from "./ProductBadges";
+import { ProductRating } from "./ProductRating";
 
 interface ProductCardProps {
   product: Product;
@@ -30,7 +31,7 @@ export function ProductCard({ product }: ProductCardProps) {
       </div>
 
       <div className="flex flex-1 flex-col p-3.5 sm:p-5">
-        <h3 className="min-h-12 text-sm font-semibold leading-6 text-gray-800 [overflow-wrap:anywhere] sm:text-base dark:text-slate-100">
+        <h3 className="min-h-12 text-sm font-semibold leading-6 text-gray-800 [wrap:anywhere] sm:text-base dark:text-slate-100">
           {product.name}
         </h3>
         <p className="mt-1 text-xs text-gray-500 sm:text-sm dark:text-slate-400">
@@ -40,9 +41,7 @@ export function ProductCard({ product }: ProductCardProps) {
           <span className="price text-lg sm:text-xl">
             {formatPrice(product.price)}
           </span>
-          <span className="text-xs font-medium text-amber-700 dark:text-amber-300">
-            {product.rating > 0 ? `★ ${product.rating}` : "Unrated"}
-          </span>
+          <ProductRating product={product} />
         </div>
 
         <div className="mt-4">

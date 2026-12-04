@@ -11,6 +11,18 @@ export interface User extends UserInfo {
   role: "admin" | "customer";
 }
 
+export interface CommentHistoryEntry {
+  id: string;
+  productId: string;
+  productName: string;
+  body: string;
+  createdAt: string;
+}
+
+export interface ManagedComment extends CommentHistoryEntry {
+  authorName: string;
+}
+
 export interface Order {
   id: string;
   createdAt: string;

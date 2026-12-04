@@ -1,4 +1,4 @@
-import type { Product, Settings } from "../domain/models.js";
+import type { ProductRecord, Settings } from "../domain/models.js";
 export const defaultSettings: Settings = {
   storeName: "StarShop",
   heroTitle: "Natural Glow",
@@ -106,7 +106,7 @@ const entries = [
     "A fresh floral scent with a soft finish, ready to become part of your everyday ritual.",
   ],
 ] as const;
-export const seedProducts: Product[] = entries.map(
+export const seedProducts: ProductRecord[] = entries.map(
   ([name, brand, category, price, image, description], index) => ({
     id: String(index + 1),
     name,
@@ -115,7 +115,6 @@ export const seedProducts: Product[] = entries.map(
     price,
     image: `/images/${image}`,
     description,
-    rating: 0,
     inStock: index !== 2,
     newProduct: false,
     popularProduct: false,

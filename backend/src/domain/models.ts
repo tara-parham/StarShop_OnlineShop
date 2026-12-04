@@ -7,13 +7,35 @@ export interface Product {
   image: string;
   price: number;
   rating: number;
+  ratingCount: number;
   inStock: boolean;
   newProduct: boolean;
   popularProduct: boolean;
 }
 type ProductFlags = "newProduct" | "popularProduct";
-export type ProductInput = Omit<Product, "id" | ProductFlags> &
-  Partial<Pick<Product, ProductFlags>>;
+export type ProductRecord = Omit<Product, "rating" | "ratingCount">;
+export type ProductInput = Omit<ProductRecord, "id" | ProductFlags> &
+  Partial<Pick<ProductRecord, ProductFlags>>;
+export type CommentReaction = "like" | "dislike";
+export interface CommentRecord {
+  id: string;
+  parentId: string | null;
+  authorName: string;
+  body: string;
+  createdAt: string;
+}
+export interface ProductComment extends CommentRecord {
+  likes: number;
+  dislikes: number;
+  myReaction: CommentReaction | null;
+}
+export interface CommentHistoryEntry extends Pick<CommentRecord, "id" | "body" | "createdAt"> {
+  productId: string;
+  productName: string;
+}
+export interface ManagedComment extends CommentHistoryEntry {
+  authorName: string;
+}
 export interface Settings {
   storeName: string;
   heroTitle: string;
@@ -53,8 +75,18 @@ export interface Account extends User {
 export interface ShopRepository {
   products(): Product[];
   product(id: string): Product | undefined;
-  saveProduct(product: Product): void;
+  saveProduct(product: ProductRecord): void;
   deleteProduct(id: string): boolean;
+  rating(productId: string, visitorId: string): number | null;
+  saveRating(productId: string, visitorId: string, rating: number): void;
+  comments(productId: string, visitorId: string): ProductComment[];
+  comment(productId: string, commentId: string, visitorId: string): ProductComment | undefined;
+  commentExists(productId: string, commentId: string): boolean;
+  saveComment(productId: string, comment: CommentRecord, authorUserId: string | null): void;
+  deleteComment(productId: string, commentId: string): string[];
+  commentHistory(userId: string): CommentHistoryEntry[];
+  allComments(): ManagedComment[];
+  saveCommentReaction(commentId: string, visitorId: string, reaction: CommentReaction | null): void;
   favorites(userId: string): Product[];
   addFavorite(userId: string, productId: string): void;
   removeFavorite(userId: string, productId: string): void;

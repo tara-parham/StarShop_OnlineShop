@@ -21,6 +21,9 @@ import {
   userInfoSchema,
   orderSchema,
   passwordChangeSchema,
+  ratingSchema,
+  commentSchema,
+  reactionSchema,
 } from "./validation.js";
 
 interface Options {
@@ -28,13 +31,15 @@ interface Options {
   secureCookie: boolean;
 }
 const cookieName = "starshop_session";
-function sessionToken(req: Request) {
+const guestCookieName = "starshop_guest";
+function readCookie(req: Request, name: string) {
   return req.headers.cookie
     ?.split(";")
-    .map((s) => s.trim())
-    .find((s) => s.startsWith(`${cookieName}=`))
-    ?.slice(cookieName.length + 1);
+    .map((cookie) => cookie.trim())
+    .find((cookie) => cookie.startsWith(`${name}=`))
+    ?.slice(name.length + 1);
 }
+const sessionToken = (req: Request) => readCookie(req, cookieName);
 function imageExtension(bytes: Buffer) {
   if (bytes.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff])))
     return "jpg";
@@ -99,6 +104,16 @@ export function createApp(repository: ShopRepository, options: Options) {
     secure: options.secureCookie,
     path: "/",
   };
+  function feedbackVisitor(req: Request, res: Response) {
+    const user = auth.user(sessionToken(req));
+    if (user) return { id: `user:${user.id}`, user };
+    const existing = readCookie(req, guestCookieName);
+    if (existing && /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(existing))
+      return { id: `guest:${existing}` };
+    const guest = randomUUID();
+    res.cookie(guestCookieName, guest, { ...cookieOptions, maxAge: 365 * 24 * 3600_000 });
+    return { id: `guest:${guest}` };
+  }
   const authLimiter = rateLimit({
     windowMs: 15 * 60_000,
     limit: 30,
@@ -106,11 +121,48 @@ export function createApp(repository: ShopRepository, options: Options) {
     legacyHeaders: false,
     message: { message: "Too many attempts. Try again in 15 minutes." },
   });
+  const feedbackLimiter = rateLimit({
+    windowMs: 15 * 60_000,
+    limit: 60,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { message: "Too many feedback requests. Try again in 15 minutes." },
+  });
   app.get("/api/health", (_req, res) => res.json({ status: "ok" }));
   app.get("/api/products", (_req, res) => res.json(shop.products()));
   app.get("/api/products/:id", (req, res) =>
     res.json(shop.product(String(req.params.id))),
   );
+  app.get("/api/products/:id/feedback", (req, res) => {
+    const visitor = feedbackVisitor(req, res);
+    res.json(shop.feedback(String(req.params.id), visitor.id));
+  });
+  app.put("/api/products/:id/rating", feedbackLimiter, (req, res) => {
+    const { rating } = ratingSchema.parse(req.body);
+    const visitor = feedbackVisitor(req, res);
+    res.json(shop.rateProduct(String(req.params.id), visitor.id, rating));
+  });
+  app.post("/api/products/:id/comments", feedbackLimiter, (req, res) => {
+    const { name, body, parentId } = commentSchema.parse(req.body);
+    const { user } = feedbackVisitor(req, res);
+    res.status(201).json(shop.postComment(
+      String(req.params.id),
+      { name: (user?.name ?? name) || "Anonymous", userId: user?.id ?? null },
+      body,
+      parentId ?? null,
+    ));
+  });
+  app.put("/api/products/:id/comments/:commentId/reaction", feedbackLimiter, (req, res) => {
+    const { reaction } = reactionSchema.parse(req.body);
+    const visitor = feedbackVisitor(req, res);
+    res.json(shop.reactToComment(String(req.params.id), String(req.params.commentId), visitor.id, reaction));
+  });
+  app.delete("/api/products/:id/comments/:commentId", requireAdmin, (req, res) => {
+    res.json(shop.deleteComment(String(req.params.id), String(req.params.commentId)));
+  });
+  app.get("/api/admin/comments", requireAdmin, (_req, res) => {
+    res.json(shop.allComments());
+  });
   app.get("/api/settings", (_req, res) => res.json(shop.settings()));
   app.use(["/api/favorites", "/api/profile", "/api/orders"], (req, res, next) => {
     const user = auth.user(sessionToken(req));
@@ -123,6 +175,9 @@ export function createApp(repository: ShopRepository, options: Options) {
   });
   app.put("/api/profile", (req, res) => {
     res.json({ user: auth.updateUser(res.locals.user, userInfoSchema.parse(req.body)) });
+  });
+  app.get("/api/profile/comments", (_req, res) => {
+    res.json(shop.commentHistory(res.locals.user.id));
   });
   app.put("/api/profile/password", authLimiter, (req, res) => {
     const input = passwordChangeSchema.parse(req.body);

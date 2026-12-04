@@ -2,14 +2,13 @@ import { useState, type SubmitEvent } from "react";
 import type { Product, Category } from "../../types/product";
 import { api } from "../../lib/api";
 import { Button } from "../ui/Button";
-const emptyProduct: Omit<Product, "id"> = {
+const emptyProduct: Omit<Product, "id" | "rating" | "ratingCount"> = {
   name: "",
   brand: "",
   category: "Skin Care",
   description: "",
   image: "",
   price: 0,
-  rating: 0,
   inStock: true,
   newProduct: false,
   popularProduct: false,

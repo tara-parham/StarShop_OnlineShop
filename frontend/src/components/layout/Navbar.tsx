@@ -130,7 +130,7 @@ export function Navbar() {
               )}
             </div>
 
-            <div className="flex w-[5.5rem] shrink-0 items-center justify-end min-[380px]:w-32 sm:w-36">
+            <div className="flex w-22 shrink-0 items-center justify-end min-[380px]:w-32 sm:w-36">
               {authLoading ? (
                 <div data-account-placeholder aria-hidden="true" className="flex h-11 w-full items-center justify-end px-2">
                   <span className="h-4 w-full max-w-24 rounded-full bg-gray-200 dark:bg-slate-700" />
@@ -163,7 +163,7 @@ export function Navbar() {
                   {accountOpen && (
                     <div id="account-dropdown" className="absolute right-0 top-full mt-3 w-56 rounded-2xl border border-gray-200 bg-white p-2 shadow-lg dark:border-slate-700 dark:bg-slate-900">
                       <nav aria-label="Account" className="space-y-1">
-                        {accountSections.map((section) => (
+                        {accountSections(user.role).map((section) => (
                           <Link key={section.id} to={accountSectionPath(section.id)} onClick={() => setAccountOpen(false)} className="block rounded-lg px-3 py-2 text-sm hover:bg-rose-50 dark:hover:bg-slate-800">
                             {section.label}
                           </Link>
