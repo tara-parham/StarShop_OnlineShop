@@ -1,8 +1,8 @@
 import type { Product } from "../../types/product";
 
 export function ProductBadges({ product }: { product: Product }) {
-  const recommended = product.rating > 3;
-  if (!product.newProduct && !product.popularProduct && !recommended) return null;
+  const highyRated = product.rating > 4;
+  if (!product.newProduct && !product.popularProduct && !highyRated) return null;
 
   return (
     <div className="pointer-events-none absolute right-2 top-2 flex flex-col items-end gap-1 sm:right-3 sm:top-3">
@@ -16,9 +16,9 @@ export function ProductBadges({ product }: { product: Product }) {
           Popular
         </span>
       )}
-      {recommended && (
-        <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-900 dark:bg-amber-950 dark:text-amber-100">
-          Recommended
+      {highyRated && (
+        <span className="rounded-full bg-pink-100 px-2.5 py-1 text-xs font-semibold text-amber-900 dark:bg-pink-600 dark:text-pink-100">
+          Highly Rated
         </span>
       )}
     </div>
