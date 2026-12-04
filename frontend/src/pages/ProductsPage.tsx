@@ -52,10 +52,7 @@ export function ProductsPage() {
     <div className="store-container py-8 sm:py-12">
       <div className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <h1 className="page-heading">Our collection</h1>
-        <div className="w-full sm:max-w-sm">
-          <label htmlFor="product-search" className="field-label">
-            Search products
-          </label>
+        <div className="w-full sm:max-w-sm mx-auto">
           <input
             id="product-search"
             type="text"
