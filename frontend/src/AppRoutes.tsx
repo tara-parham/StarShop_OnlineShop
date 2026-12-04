@@ -9,6 +9,7 @@ import { HomePage } from "./pages/HomePage";
 import { LoginPage } from "./pages/LoginPage";
 import { ProductDetailsPage } from "./pages/ProductDetailsPage";
 import { ProductsPage } from "./pages/ProductsPage";
+import { PrivacyNoticePage, ShippingReturnsPage } from "./pages/StoreInformationPages";
 
 export function AppRoutes() {
   return (
@@ -23,6 +24,8 @@ export function AppRoutes() {
         <Route path="login" element={<LoginPage />} />
         <Route path="admin" element={<AdminPage />} />
         <Route path="dashboard" element={<DashboardPage />} />
+        <Route path="shipping-returns" element={<ShippingReturnsPage />} />
+        <Route path="privacy-notice" element={<PrivacyNoticePage />} />
       </Route>
     </Routes>
   );

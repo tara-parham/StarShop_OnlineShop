@@ -1,9 +1,9 @@
 import { Link } from "react-router-dom";
 import { useShop } from "../../context/ShopContext";
 export function Footer() {
-  const { settings, loading } = useShop();
+  const { settings } = useShop();
   return (
-    <footer className={`bg-gray-900 text-gray-300 mt-8 sm:mt-12 border-t border-gray-800${loading ? " invisible" : ""}`}>
+    <footer className="bg-gray-900 text-gray-300 mt-8 sm:mt-12 border-t border-gray-800">
       <div className="store-container py-10 sm:py-12">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-8 lg:gap-12">
           <div className="col-span-2 sm:col-span-1 space-y-3">
@@ -80,7 +80,7 @@ export function Footer() {
             <p className="text-sm text-gray-400">
               We’re here to help with your beauty routine.
             </p>
-            <p className="text-sm text-gray-400 mt-2 break-words">
+            <p className="text-sm text-gray-400 mt-2 wrap-break-word">
               {settings?.contactEmail && (
                 <a href={`mailto:${settings.contactEmail}`}>
                   {settings.contactEmail}
@@ -90,9 +90,19 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="border-t border-gray-800 mt-10 pt-6 text-center text-sm text-gray-500 dark:text-slate-400">
-          © {new Date().getFullYear()} {settings?.storeName || "StarShop"}. All
-          rights reserved.
+        <div className="mt-10 flex flex-col items-center gap-y-2 border-t border-gray-800 pt-4 text-center text-sm sm:flex-row sm:justify-between sm:gap-x-6 sm:text-left">
+          <p className="text-gray-400">
+            © {new Date().getFullYear()} {settings?.storeName || "StarShop"}. All
+            rights reserved.
+          </p>
+          <nav aria-label="Store information" className="flex flex-wrap items-center justify-center gap-x-5 sm:justify-end">
+            <Link to="/shipping-returns" className="inline-flex min-h-11 items-center underline decoration-gray-500 underline-offset-4 hover:text-white">
+              Shipping &amp; Returns
+            </Link>
+            <Link to="/privacy-notice" className="inline-flex min-h-11 items-center underline decoration-gray-500 underline-offset-4 hover:text-white">
+              Privacy Notice
+            </Link>
+          </nav>
         </div>
       </div>
     </footer>
