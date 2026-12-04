@@ -7,3 +7,6 @@ backend/uploads/
 .env.*
 !.env.example
 *.tsbuildinfo
+/data/
+/uploads/
+
