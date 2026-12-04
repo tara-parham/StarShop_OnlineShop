@@ -1,5 +1,10 @@
-import { Link } from "react-router-dom";
+import { Link, type LinkProps } from "react-router-dom";
 import { useShop } from "../../context/ShopContext";
+
+function FooterLink(props: LinkProps) {
+  return <Link {...props} state={{ scrollToTop: true }} />;
+}
+
 export function Footer() {
   const { settings } = useShop();
   return (
@@ -20,19 +25,22 @@ export function Footer() {
             <h4 className="font-semibold text-white mb-3">Quick Access</h4>
             <ul className="space-y-2 text-gray-400 text-sm">
               <li>
-                <Link to="/" className="hover:text-primary transition">
+                <FooterLink to="/" className="hover:text-primary transition">
                   Home
-                </Link>
+                </FooterLink>
               </li>
               <li>
-                <Link to="/products" className="hover:text-primary transition">
+                <FooterLink to="/products" className="hover:text-primary transition">
                   Products
-                </Link>
+                </FooterLink>
               </li>
               <li>
-                <Link to="/products" className="hover:text-primary transition">
+                <FooterLink
+                  to="/collections"
+                  className="hover:text-primary transition"
+                >
                   Our Collection
-                </Link>
+                </FooterLink>
               </li>
             </ul>
           </div>
@@ -41,36 +49,36 @@ export function Footer() {
             <h4 className="font-semibold text-white mb-3">Categories</h4>
             <ul className="space-y-2 text-sm text-gray-400">
               <li>
-                <Link
+                <FooterLink
                   to="/products?Category=Skin Care"
                   className="hover:text-primary transition"
                 >
                   Skin Care
-                </Link>
+                </FooterLink>
               </li>
               <li>
-                <Link
+                <FooterLink
                   to="/products?Category=Cosmetics"
                   className="hover:text-primary transition"
                 >
                   Makeup / Cosmetics
-                </Link>
+                </FooterLink>
               </li>
               <li>
-                <Link
+                <FooterLink
                   to="/products?Category=Hair Care"
                   className="hover:text-pink-400 transition"
                 >
                   Hair Care
-                </Link>
+                </FooterLink>
               </li>
               <li>
-                <Link
+                <FooterLink
                   to="/products?Category=Self Care"
                   className="hover:text-primary transition"
                 >
                   Personal Care
-                </Link>
+                </FooterLink>
               </li>
             </ul>
           </div>
@@ -92,16 +100,25 @@ export function Footer() {
 
         <div className="mt-10 flex flex-col items-center gap-y-2 border-t border-gray-800 pt-4 text-center text-sm sm:flex-row sm:justify-between sm:gap-x-6 sm:text-left">
           <p className="text-gray-400">
-            © {new Date().getFullYear()} {settings?.storeName || "StarShop"}. All
-            rights reserved.
+            © {new Date().getFullYear()} {settings?.storeName || "StarShop"}.
+            All rights reserved.
           </p>
-          <nav aria-label="Store information" className="flex flex-wrap items-center justify-center gap-x-5 sm:justify-end">
-            <Link to="/shipping-returns" className="inline-flex min-h-11 items-center underline decoration-gray-500 underline-offset-4 hover:text-white">
+          <nav
+            aria-label="Store information"
+            className="flex flex-wrap items-center justify-center gap-x-5 sm:justify-end"
+          >
+            <FooterLink
+              to="/shipping-returns"
+              className="inline-flex min-h-11 items-center underline decoration-gray-500 underline-offset-4 hover:text-white"
+            >
               Shipping &amp; Returns
-            </Link>
-            <Link to="/privacy-notice" className="inline-flex min-h-11 items-center underline decoration-gray-500 underline-offset-4 hover:text-white">
+            </FooterLink>
+            <FooterLink
+              to="/privacy-notice"
+              className="inline-flex min-h-11 items-center underline decoration-gray-500 underline-offset-4 hover:text-white"
+            >
               Privacy Notice
-            </Link>
+            </FooterLink>
           </nav>
         </div>
       </div>
